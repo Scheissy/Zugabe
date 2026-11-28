@@ -43,7 +43,14 @@ felder: [ ['Gitarrist verpasst den Einsatz', 'Einsatz'], 'Regen im Konzert', { t
 Zu jedem Feld lässt sich ein Datum (wann geschafft) und ein Info-Text (z. B. wo, mit wem, bei welcher Band) speichern. Beides ist optional.
 
 - **Datum automatisch:** Beim Markieren eines Felds (bei Kombi-Feldern: beim Erreichen der Schwelle) trägt die App das heutige Datum ein, wenn noch keins gesetzt ist.
-  Settings → „Datum automatisch eintragen“ schaltet das ab. Ein eigenes Datum wird nie überschrieben.
+  Zählt man ein Feld weiter hoch (Zähler bei Textfeldern, Zählerstand bei Zählfeldern), bekommt jede neue Zählnummer ihr eigenes Datum (bei einem Sprung, z. B. von 3 auf 12,
+  nur die neue höchste Nummer). Settings → „Datum automatisch eintragen“ schaltet das ab. Ein eigenes Datum wird nie überschrieben.
+- **Pro Zählnummer ein eigenes Paar:** Bei Feldern, die man hochzählen kann (Textfeld mit eingeschaltetem Zähler, Zählfeld), hat jede Nummer 1 bis N ihr eigenes Datum und ihre eigene Info
+  („das 3. Mal“, „der 4. Tag“). Der Dialog zeigt immer nur ein Paar: oben steht `‹ Eintrag 3 von 7 ›` zum Blättern; er öffnet beim letzten Eintrag und springt beim Hochzählen auf den neuen.
+  Die Lupe nennt bei mehreren Zählnummern den letzten Eintrag mit Inhalt („Eintrag 3 von 7“), der Hinweispunkt auf dem Feld erscheint, sobald ein sichtbarer Eintrag eine Info hat.
+  Zählt man herunter, bleiben die Einträge höherer Nummern gespeichert und kommen beim erneuten Hochzählen zurück (sie werden nur nicht angezeigt). Bei Kombi-Feldern, bei Textfeldern
+  ohne Zähler (Einstellung aus) und beim Freifeld gibt es weiter nur ein Paar. Gespeichert wird Eintrag 1 wie bisher als `d`/`i`, weitere Nummern unter `m`
+  (`details[Position] = { d, i, m: { 2: { d, i }, 3: { … } } }`); alte Karten und Sicherungen bleiben gültig.
 - **Bearbeiten:** Feld lang drücken oder in der Lupe „Datum & Info ergänzen/bearbeiten“. Im Dialog: Datumsfeld, „Heute“, „Entfernen“ und ein Info-Text (bis 200 Zeichen). Alles wird sofort gespeichert.
   Bei **Kombi-Feldern** zeigt der Dialog oben außerdem den Stand und alle Punkte (☑ abgehakt, ☐ offen, eigene Einträge kursiv); „Checkliste bearbeiten“ wechselt zur Checkliste.
   Bei **Zählfeldern** steht dort der Zählerstand mit − / ＋ und Zahleneingabe, direkt änderbar (das Datum erscheint sofort, sobald der Schwellwert erreicht ist).
@@ -88,7 +95,7 @@ Für Felder wie „5 Tage am Stück Konzerte“, „5 Tage ohne Konzert“ oder 
 - **Auf der Karte** zeigt das Feld den Zählerstand: `3/5` solange es noch nicht geschafft ist, danach `✓ 7` (Stand über dem Schwellwert bleibt geschafft).
 - **Antippen** öffnet einen Dialog: − und ＋ zählen um 1, im Zahlenfeld lässt sich direkt eine Zahl eintippen (z. B. 15), „Auf 0 zurücksetzen“ setzt zurück.
   Alles wird sofort gespeichert. Nimmt man den Stand wieder unter den Schwellwert, fällt das Feld zurück.
-- **Datum und Info:** Beim ersten Erreichen des Schwellwerts trägt die App das Datum ein (Einstellung „Datum automatisch eintragen“). Feld lang drücken öffnet wie bei
+- **Datum und Info:** Jede Zählnummer hat ein eigenes Datum (wird beim Hochzählen automatisch eingetragen, Einstellung „Datum automatisch eintragen“) und eine eigene Info, siehe oben. Feld lang drücken öffnet wie bei
   allen Feldern „Datum & Info“ und zeigt dort den Zählerstand (änderbar); die Zeile „Anzahl“ gibt es bei Zählfeldern nicht (der Zählerstand ist hier das Zählen).
 - Ein Zählfeld zählt für Linie, Vollbild und „x von y Feldern“ einfach als markiert, sobald der Schwellwert erreicht ist.
 - Die Einstellung „Zähler (Felder mehrfach zählen)“ betrifft Textfelder und lässt Zählfelder unberührt.

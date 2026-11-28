@@ -70,7 +70,7 @@ const TAGE = 5, SPRACHEN = 6, FARBEN = 7;
     && !shown('detailPoints') && !shown('detailSpecialEdit') && !shown('detailCountRow') && $('detailZahlInput').value === '0' && $('detailZahlUnit').textContent === 'Tage'
     && $('detailZahlMinus').disabled && !$('detailZahlPlus').disabled && !$('detailDate').value);
   for (let i = 0; i < 4; i++) H.click($('detailZahlPlus'));
-  t.check('4× ＋: Stand 4, noch nicht geschafft, Karte „4/5“, kein Datum.', $('detailZahlInput').value === '4' && card().stand[TAGE] === 4 && H.cell(TAGE).querySelector('.cell-progress').textContent === '4/5' && !$('detailDate').value && !$('detailSpecialProgress').classList.contains('done'));
+  t.check('4× ＋: Stand 4, noch nicht geschafft, Karte „4/5“; der Dialog zeigt Eintrag 4 mit dem automatischen Datum.', $('detailZahlInput').value === '4' && card().stand[TAGE] === 4 && H.cell(TAGE).querySelector('.cell-progress').textContent === '4/5' && $('detailDate').value === TODAY && $('detailPagerLabel').textContent === 'Eintrag 4 von 4' && !$('detailSpecialProgress').classList.contains('done'));
   w.toggleMark('s', 3); w.toggleMark('s', 4);
   H.click($('detailZahlPlus'));
   t.check('5× ＋: geschafft – Status „Geschafft“, Karte „✓ 5“ und markiert, Datum im Dialog sofort sichtbar, Bingo-Hinweis (Reihe 4-5-6 voll).',
@@ -96,7 +96,7 @@ const TAGE = 5, SPRACHEN = 6, FARBEN = 7;
 
   // Datum und Info funktionieren wie bei allen Feldern
   $('detailInfo').value = 'Festival-Woche'; $('detailInfo').dispatchEvent(new w.Event('input', { bubbles: true }));
-  t.check('Info zum Zählfeld lässt sich weiter eintragen und wird gespeichert.', card().details[TAGE].i === 'Festival-Woche' && card().details[TAGE].d === TODAY);
+  t.check('Info zum Zählfeld lässt sich weiter eintragen und wird zur gezeigten Zählnummer (6) gespeichert.', card().details[TAGE].m[6].i === 'Festival-Woche' && !card().details[TAGE].i);
   w.closeModal('detailModal');
 
   // Ein anderes Feld öffnen: Bereich passt sich an, nichts bleibt vom Zählfeld stehen

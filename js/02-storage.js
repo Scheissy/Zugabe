@@ -8,7 +8,8 @@ const DEFAULT_SETTINGS = { confirmNewCard: true, showCounter: true, useKurz: tru
 // cards[gameId] = { seed, cells: [Text | Kombi-Feld { t, p, ab } | null (Freifeld)], marks: [Positionen von Textfeldern],
 //                    checks: { Position: [Nummern der abgehakten Punkte] },
 //                    eigene: { Position: [selbst eingetragene Texte] } (nur Kombi-Felder mit e: true),
-//                    details: { Position: { d: 'JJJJ-MM-TT', i: 'Info' } } (beides optional),
+//                    details: { Position: { d: 'JJJJ-MM-TT', i: 'Info', m: { 2: { d, i }, 3: { d, i } } } } (alles optional; d/i = Eintrag 1,
+//                    m = Einträge zu den weiteren Zählnummern 2, 3 … bei Textfeldern mit Zähler und bei Zählfeldern),
 //                    counts: { Position: Anzahl 2..99 } (nur markierte Textfelder; 1 = Normalfall, nicht gespeichert),
 //                    stand: { Position: Zählerstand 1..MAX_ZAHL } (nur Zählfelder { t, ab, z: true, u }; 0 = nicht gespeichert) }
 // Die Feldtexte werden mitgespeichert: eine laufende Karte bleibt auch dann gleich, wenn bingo-data.js geändert wird.
@@ -39,6 +40,15 @@ function sanitizeCell(c) {
 }
 
 // Macht aus einem gespeicherten Eintrag eine gültige Karte - oder null, wenn er nicht zum Spiel passt.
+// Ein Eintrag aus Datum und Info: nur gültige Teile bleiben; leer = null.
+function cleanEntry(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  const out = {};
+  if (typeof e.d === 'string' && isValidDate(e.d)) out.d = e.d;
+  const info = typeof e.i === 'string' ? e.i.trim().slice(0, MAX_INFO).trim() : '';
+  if (info) out.i = info;
+  return out.d || out.i ? out : null;
+}
 function sanitizeCard(game, raw) {
   if (!game || !raw || typeof raw !== 'object') return null;
   const total = game.groesse * game.groesse;
@@ -79,11 +89,19 @@ function sanitizeCard(game, raw) {
     const p = Number(k);
     const e = rdt[k];
     if (!Number.isInteger(p) || String(p) !== k || p < 0 || p >= total || cells[p] === null || !e || typeof e !== 'object' || Array.isArray(e)) return;
-    const out = {};
-    if (typeof e.d === 'string' && isValidDate(e.d)) out.d = e.d;
-    const info = typeof e.i === 'string' ? e.i.trim().slice(0, MAX_INFO).trim() : '';
-    if (info) out.i = info;
-    if (out.d || out.i) details[p] = out;
+    const out = Object.assign({}, cleanEntry(e));
+    // Einträge zu den weiteren Zählnummern (ab 2): nur bei Zählfeldern (bis MAX_ZAHL) und Textfeldern (bis MAX_COUNT); sie bleiben auch erhalten,
+    // wenn der Zähler gerade niedriger steht (dann werden sie nur nicht angezeigt).
+    const limit = isCounterCell(cells[p]) ? MAX_ZAHL : typeof cells[p] === 'string' ? MAX_COUNT : 0;
+    if (limit && e.m && typeof e.m === 'object' && !Array.isArray(e.m)) {
+      const m = {};
+      Object.keys(e.m).forEach(k => {
+        const n = Number(k), x = cleanEntry(e.m[k]);
+        if (x && Number.isInteger(n) && String(n) === k && n >= 2 && n <= limit) m[n] = x;
+      });
+      if (Object.keys(m).length) out.m = m;
+    }
+    if (out.d || out.i || out.m) details[p] = out;
   });
   // Zähler (wie oft ein Textfeld geschafft wurde): nur für markierte Textfelder, Werte 2 bis MAX_COUNT (1 ist der Normalfall und wird nicht gespeichert).
   const counts = {};

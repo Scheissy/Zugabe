@@ -17,7 +17,8 @@
   "test/test_eigene_zeilen.js",
   "test/test_zaehlfeld.js",
   "test/test_details_spezial.js",
-  "test/test_details_geschafft.js"
+  "test/test_details_geschafft.js",
+  "test/test_eintraege.js"
  ],
  "mutations": [
   {
@@ -353,14 +354,14 @@
   {
    "name": "D1 Eigenes Datum wird beim Markieren überschrieben",
    "file": "js/03-spiel.js",
-   "old": "if (!cur || !cur.d) {",
-   "new": "if (true) {"
+   "old": "if (!cur || !cur.d) writeEntry(",
+   "new": "if (true) writeEntry("
   },
   {
    "name": "D2 Einstellung 'Datum automatisch' wirkungslos",
    "file": "js/03-spiel.js",
-   "old": " && isMarked(card, p) && appState.settings.autoDatum) {",
-   "new": " && isMarked(card, p)) {"
+   "old": "countAfter > countBefore && appState.settings.autoDatum)",
+   "new": "countAfter > countBefore)"
   },
   {
    "name": "D3 Datumsprüfung ohne Kalender",
@@ -605,8 +606,8 @@
   {
    "name": "C10 Dialog-Datum nach dem Markieren per Plus nicht aktualisiert",
    "file": "js/07-details.js",
-   "old": "  document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Markieren automatisch gesetzt worden sein\n",
-   "new": ""
+   "old": "  syncDetailEntry(pagesBefore);\n  renderBoard();\n  renderCountRow();",
+   "new": "  renderBoard();\n  renderCountRow();"
   },
   {
    "name": "C11 Plus bei Maximum nicht gesperrt",
@@ -935,8 +936,8 @@
   {
    "name": "ZS7 Datum nach Erreichen des Schwellwerts erscheint nicht im Dialog",
    "file": "js/07-details.js",
-   "old": "document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Erreichen",
-   "new": "void 0;   // Datum kann beim Erreichen"
+   "old": "    syncDetailEntry(pagesBefore);\n    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderDetailSpecial(keepInput);",
+   "new": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderDetailSpecial(keepInput);"
   },
   {
    "name": "ZS8 Bearbeiten-Knopf lässt den Dialog offen",
@@ -983,14 +984,14 @@
   {
    "name": "ZG4 Schalter ändert das Feld nicht",
    "file": "js/07-details.js",
-   "old": "  const r = toggleMark(appState.activeGame, detailPos);\n  if (r.changed) {\n    document.getElementById('detailDate')",
-   "new": "  const r = { changed: false };\n  if (r.changed) {\n    document.getElementById('detailDate')"
+   "old": "  const pagesBefore = entryPages(card, detailPos);\n  const r = toggleMark(appState.activeGame, detailPos);",
+   "new": "  const pagesBefore = entryPages(card, detailPos);\n  const r = { changed: false };"
   },
   {
    "name": "ZG5 Datum nach dem Anhaken erscheint nicht im Dialog",
    "file": "js/07-details.js",
-   "old": "document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Anhaken",
-   "new": "void 0;   // Datum kann beim Anhaken"
+   "old": "    syncDetailEntry(pagesBefore);\n    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderMarkRow();",
+   "new": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderMarkRow();"
   },
   {
    "name": "C12 Zähler 0 nimmt die Markierung nicht heraus",
@@ -1009,6 +1010,120 @@
    "file": "js/07-details.js",
    "old": "document.getElementById('countMinus').disabled = n <= 0;",
    "new": "document.getElementById('countMinus').disabled = n <= 1;"
+  },
+  {
+   "name": "ZE1 Automatisches Datum prüft den falschen Eintrag",
+   "file": "js/03-spiel.js",
+   "old": "const cur = entryOf(card, p, countAfter);",
+   "new": "const cur = entryOf(card, p, 1);"
+  },
+  {
+   "name": "ZE2 Automatisches Datum auch beim Herunterzählen",
+   "file": "js/03-spiel.js",
+   "old": "if (countAfter > countBefore && appState.settings.autoDatum) {",
+   "new": "if (countAfter !== countBefore && appState.settings.autoDatum) {"
+  },
+  {
+   "name": "ZE3 Einträge pro Zählnummer auch bei ausgeschaltetem Zähler",
+   "file": "js/03-spiel.js",
+   "old": "if (typeof c === 'string' && zaehlerAn()) return Math.max(1, countOf(card, p));",
+   "new": "if (typeof c === 'string') return Math.max(1, countOf(card, p));"
+  },
+  {
+   "name": "ZE4 Zählfeld hat nur eine Zählnummer",
+   "file": "js/03-spiel.js",
+   "old": "if (isCounterCell(c)) return Math.max(1, zahlOf(card, p));",
+   "new": "if (isCounterCell(c)) return 1;"
+  },
+  {
+   "name": "ZE5 Verborgene Zählnummern sind änderbar",
+   "file": "js/03-spiel.js",
+   "old": "if (!Number.isInteger(n) || n < 1 || n > entryPages(card, p)) return none;",
+   "new": "if (!Number.isInteger(n) || n < 1) return none;"
+  },
+  {
+   "name": "ZE6 Hinweispunkt zählt auch verborgene Einträge",
+   "file": "js/03-spiel.js",
+   "old": "function hasInfo(card, p) {\n  for (let n = entryPages(card, p);",
+   "new": "function hasInfo(card, p) {\n  for (let n = MAX_COUNT;"
+  },
+  {
+   "name": "ZE7 Letzter Eintrag schließt verborgene ein",
+   "file": "js/03-spiel.js",
+   "old": "function latestEntry(card, p) {\n  for (let n = entryPages(card, p);",
+   "new": "function latestEntry(card, p) {\n  for (let n = MAX_COUNT;"
+  },
+  {
+   "name": "ZE8 Eintrag leeren lässt den alten Inhalt stehen",
+   "file": "js/03-spiel.js",
+   "old": "if (Number(k) !== n) m[k] = cur.m[k]; });",
+   "new": "m[k] = cur.m[k]; });"
+  },
+  {
+   "name": "ZE9 Leere Einträge bleiben gespeichert",
+   "file": "js/03-spiel.js",
+   "old": "if (n >= 2 && (d || i)) m[n] = ",
+   "new": "if (n >= 2) m[n] = "
+  },
+  {
+   "name": "ZE10 Nummer 1 in m wird akzeptiert",
+   "file": "js/02-storage.js",
+   "old": "Number.isInteger(n) && String(n) === k && n >= 2 && n <= limit",
+   "new": "Number.isInteger(n) && String(n) === k && n >= 1 && n <= limit"
+  },
+  {
+   "name": "ZE11 Einträge zu Nummern auch bei Kombi-Feldern",
+   "file": "js/02-storage.js",
+   "old": "typeof cells[p] === 'string' ? MAX_COUNT : 0;",
+   "new": "typeof cells[p] === 'string' ? MAX_COUNT : MAX_ZAHL;"
+  },
+  {
+   "name": "ZE12 Dialog springt nach ＋ nicht auf den neuen Eintrag",
+   "file": "js/07-details.js",
+   "old": "if (pages > pagesBefore || detailEntry > pages) detailEntry = pages;",
+   "new": "if (detailEntry > pages) detailEntry = pages;"
+  },
+  {
+   "name": "ZE13 Blättern über das Ende hinaus",
+   "file": "js/07-details.js",
+   "old": "const n = Math.min(Math.max(detailEntry + dir, 1), entryPages(card, detailPos));",
+   "new": "const n = Math.max(detailEntry + dir, 1);"
+  },
+  {
+   "name": "ZE14 Datum wird immer in Eintrag 1 gespeichert",
+   "file": "js/07-details.js",
+   "old": "{ d: v }, detailEntry)",
+   "new": "{ d: v })"
+  },
+  {
+   "name": "ZE15 Info wird immer in Eintrag 1 gespeichert",
+   "file": "js/07-details.js",
+   "old": "{ i: v }, detailEntry)",
+   "new": "{ i: v })"
+  },
+  {
+   "name": "ZE16 Dialog öffnet bei Eintrag 1",
+   "file": "js/07-details.js",
+   "old": "detailEntry = entryPages(card, p);   // bei mehreren",
+   "new": "detailEntry = 1;   // bei mehreren"
+  },
+  {
+   "name": "ZE17 Blättern auch bei einer Zählnummer sichtbar",
+   "file": "js/07-details.js",
+   "old": "document.getElementById('detailPager').style.display = pages > 1 ? '' : 'none';",
+   "new": "document.getElementById('detailPager').style.display = '';"
+  },
+  {
+   "name": "ZE18 Lupe nennt die Zählnummer nicht",
+   "file": "js/04-ansicht.js",
+   "old": "    + (det && pages > 1 ? `<span class=\"lupe-detail\">Eintrag ${det.n} von ${pages}</span>` : '')\n",
+   "new": ""
+  },
+  {
+   "name": "ZE19 Lupe zeigt nur Eintrag 1",
+   "file": "js/04-ansicht.js",
+   "old": "const det = latestEntry(card, lupePos), pages",
+   "new": "const det = entryOf(card, lupePos, 1), pages"
   }
  ]
 }

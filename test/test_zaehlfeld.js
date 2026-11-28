@@ -40,17 +40,17 @@ const TAGE = 6, LOC = 7, KOMBI = 8;   // Positionen auf der festen Karte
     && JSON.stringify(c0.stand) === '{}' && w.zahlOf(c0, TAGE) === 0 && !w.isMarked(c0, TAGE) && w.markedCount(c0) === 0);
   t.check('Konstanten: höchster Zählerstand 999, Einheit höchstens 20 Zeichen.', w.eval('MAX_ZAHL') === 999 && w.eval('MAX_EINHEIT') === 20);
   let r = w.setZahl('z', TAGE, 3);
-  t.check('Zählerstand 3 (Schwelle 5): gespeichert, Feld noch nicht geschafft, nicht gezählt, kein Datum, kein Gewinn.',
-    r.changed && !r.won && !r.justWon && card().stand[TAGE] === 3 && !w.isMarked(card(), TAGE) && w.markedCount(card()) === 0 && !card().details[TAGE]);
+  t.check('Zählerstand 3 (Schwelle 5): gespeichert, Feld noch nicht geschafft, nicht gezählt, kein Gewinn; das Datum steht im Eintrag der neuen Zählnummer 3.',
+    r.changed && !r.won && !r.justWon && card().stand[TAGE] === 3 && !w.isMarked(card(), TAGE) && w.markedCount(card()) === 0 && card().details[TAGE].m[3].d === TODAY && !card().details[TAGE].d);
   t.check('Dieselbe Zahl noch einmal setzen ändert nichts.', none(w.setZahl('z', TAGE, 3)));
   w.setZahl('z', TAGE, 4);
   t.check('4 von 5: noch nicht geschafft.', !w.isMarked(card(), TAGE));
   w.setZahl('z', TAGE, 5);
-  t.check('Genau der Schwellwert (5): Feld geschafft, zählt für die Anzahl, Datum automatisch eingetragen.', w.isMarked(card(), TAGE) && w.markedCount(card()) === 1 && card().details[TAGE].d === TODAY);
+  t.check('Genau der Schwellwert (5): Feld geschafft, zählt für die Anzahl, Datum für die Zählnummer 5 automatisch eingetragen.', w.isMarked(card(), TAGE) && w.markedCount(card()) === 1 && card().details[TAGE].m[5].d === TODAY);
   w.setZahl('z', TAGE, 15);
   t.check('Weiter hochzählen (15): bleibt geschafft, der Stand ist 15.', w.isMarked(card(), TAGE) && card().stand[TAGE] === 15 && w.markedCount(card()) === 1);
   w.setZahl('z', TAGE, 4);
-  t.check('Zurück unter den Schwellwert: Feld fällt zurück; das Datum bleibt erhalten.', !w.isMarked(card(), TAGE) && w.markedCount(card()) === 0 && card().details[TAGE].d === TODAY);
+  t.check('Zurück unter den Schwellwert: Feld fällt zurück; die Einträge (auch der zu Nummer 5) bleiben erhalten.', !w.isMarked(card(), TAGE) && w.markedCount(card()) === 0 && card().details[TAGE].m[5].d === TODAY);
   w.setZahl('z', TAGE, 0);
   t.check('Auf 0 setzen entfernt den Eintrag aus dem Zählerstand.', !(TAGE in card().stand) && w.zahlOf(card(), TAGE) === 0);
   w.setZahl('z', TAGE, 999);

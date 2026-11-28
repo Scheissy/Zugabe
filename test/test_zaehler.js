@@ -50,7 +50,7 @@ const TODAY = '2026-11-22';
   w.toggleMark('k', p1);
   t.check('Erneutes Markieren beginnt wieder bei 1.', w.countOf(card(), p1) === 1);
   r = w.setCount('k', p2, 2);
-  t.check('setCount auf einem unmarkierten Feld markiert es und setzt den Zähler (2); das heutige Datum wird eingetragen.', r.changed && card().marks.includes(p2) && w.countOf(card(), p2) === 2 && card().details[p2].d === TODAY);
+  t.check('setCount auf einem unmarkierten Feld markiert es und setzt den Zähler (2); das heutige Datum kommt in den Eintrag der neuen Zählnummer (2).', r.changed && card().marks.includes(p2) && w.countOf(card(), p2) === 2 && card().details[p2].m[2].d === TODAY && !card().details[p2].d);
   t.check('Der Zähler ändert die Zählung der Felder nicht: markedCount zählt Felder, nicht Zählerstände.', w.markedCount(card()) === 2);
   // Gewinn über setCount
   w.resetMarks('k');

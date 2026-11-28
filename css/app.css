@@ -121,6 +121,10 @@ textarea.detail-input { resize: vertical; min-height: 76px; }
 .detail-points li.own { font-style: italic; }
 .detail-points .pt-mark { flex-shrink: 0; }
 
+/* DATUM & INFO: Blättern zwischen den Zählnummern */
+.detail-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 2px; }
+.detail-pager-label { font-size: 14px; font-weight: 600; }
+
 /* ZÄHLFELD (Zählerstand im Dialog) */
 .zahl-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 12px; }
 .zahl-input { width: 96px; text-align: center; font-size: 22px; font-weight: 700; padding: 8px 6px; }

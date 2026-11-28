@@ -118,21 +118,60 @@ function countOf(card, p) {
   if (typeof card.cells[p] !== 'string' || !card.marks.includes(p)) return 0;
   return (card.counts && card.counts[p]) || 1;
 }
-function hasInfo(card, p) { const d = detailsOf(card, p); return !!(d && d.i); }
+// Zählnummern eines Felds, zu denen es je ein eigenes Paar aus Datum und Info gibt (Eintrag 1 = d/i, weitere unter m):
+// Zählfeld = Zählerstand, Textfeld = Zähler (nur bei eingeschaltetem Zähler), sonst 1. Mindestens 1.
+function entryPages(card, p) {
+  const c = card.cells[p];
+  if (isCounterCell(c)) return Math.max(1, zahlOf(card, p));
+  if (typeof c === 'string' && zaehlerAn()) return Math.max(1, countOf(card, p));
+  return 1;
+}
+// Wie oft das Feld gezählt wurde (Textfeld: Zähler, Zählfeld: Zählerstand, Kombi-Feld: 1 sobald es zählt) - für das automatische Datum.
+function entryCount(card, p) {
+  const c = card.cells[p];
+  if (isCounterCell(c)) return zahlOf(card, p);
+  if (typeof c === 'string') return countOf(card, p);
+  return c !== null && isMarked(card, p) ? 1 : 0;
+}
+// Datum und Info der Zählnummer n ({ d, i } oder null).
+function entryOf(card, p, n) {
+  const det = detailsOf(card, p);
+  const e = det && (n === 1 ? det : det.m && det.m[n]);
+  return e && (e.d || e.i) ? { d: e.d, i: e.i } : null;
+}
+// Der letzte sichtbare Eintrag (höchste Nummer bis entryPages) mit Datum oder Info: { n, d, i } oder null.
+function latestEntry(card, p) {
+  for (let n = entryPages(card, p); n >= 1; n--) { const e = entryOf(card, p, n); if (e) return { n: n, d: e.d, i: e.i }; }
+  return null;
+}
+// Gibt es zu einer sichtbaren Zählnummer eine Info? (Hinweispunkt auf dem Feld)
+function hasInfo(card, p) {
+  for (let n = entryPages(card, p); n >= 1; n--) { const e = entryOf(card, p, n); if (e && e.i) return true; }
+  return false;
+}
+// Datum und Info der Zählnummer n eines Felds schreiben (undefined = leer); leere Einträge und Felder fallen weg.
+function writeEntry(card, p, n, d, i) {
+  const cur = detailsOf(card, p) || {};
+  const first = n === 1 ? { d: d, i: i } : { d: cur.d, i: cur.i };
+  const m = {};
+  Object.keys(cur.m || {}).forEach(k => { if (Number(k) !== n) m[k] = cur.m[k]; });
+  if (n >= 2 && (d || i)) m[n] = Object.assign({}, d ? { d: d } : {}, i ? { i: i } : {});
+  const out = Object.assign({}, first.d ? { d: first.d } : {}, first.i ? { i: first.i } : {});
+  if (Object.keys(m).length) out.m = m;
+  card.details = card.details || {};
+  if (out.d || out.i || out.m) card.details[p] = out; else delete card.details[p];
+}
 
 // Führt eine Änderung an Feld p aus und meldet, ob dadurch gerade ein Gewinn entstanden ist.
-// Wird das Feld dabei erstmals "geschafft", trägt die App das heutige Datum ein (Einstellung autoDatum),
-// sofern noch kein Datum gesetzt ist.
+// Wird das Feld dabei weitergezählt (erstmals markiert, Zähler oder Zählerstand höher), trägt die App das heutige Datum in den Eintrag der neuen
+// Zählnummer ein (Einstellung autoDatum), sofern dort noch kein Datum steht.
 function applyChange(game, card, mutate, p) {
-  const before = isWon(game, card), wasMarked = isMarked(card, p);
+  const before = isWon(game, card), countBefore = entryCount(card, p);
   mutate();
-  const after = isWon(game, card);
-  if (!wasMarked && isMarked(card, p) && appState.settings.autoDatum) {
-    const cur = detailsOf(card, p);
-    if (!cur || !cur.d) {
-      card.details = card.details || {};
-      card.details[p] = Object.assign({ d: todayStr() }, cur && cur.i ? { i: cur.i } : {});
-    }
+  const after = isWon(game, card), countAfter = entryCount(card, p);
+  if (countAfter > countBefore && appState.settings.autoDatum) {
+    const cur = entryOf(card, p, countAfter);
+    if (!cur || !cur.d) writeEntry(card, p, countAfter, todayStr(), cur && cur.i);
   }
   saveToStorage();
   return { changed: true, won: after, justWon: after && !before };
@@ -183,20 +222,21 @@ function setEigene(id, p, values) {
   }, p);
 }
 
-// Datum und/oder Info eines Felds setzen. patch = { d: 'JJJJ-MM-TT' } und/oder { i: 'Text' }; nur die
-// übergebenen Schlüssel ändern sich, leere oder ungültige Werte entfernen den jeweiligen Teil.
-function setDetail(id, p, patch) {
+// Datum und/oder Info eines Felds setzen, zur Zählnummer n (Standard 1; höchstens bis entryPages). patch = { d: 'JJJJ-MM-TT' } und/oder
+// { i: 'Text' }; nur die übergebenen Schlüssel ändern sich, leere oder ungültige Werte entfernen den jeweiligen Teil.
+function setDetail(id, p, patch, n) {
   const none = { changed: false };
   const game = gameById(id);
   const card = appState.cards[id];
+  if (n === undefined) n = 1;
   if (!game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || card.cells[p] === null || !patch || typeof patch !== 'object') return none;
-  const cur = detailsOf(card, p) || {};
+  if (!Number.isInteger(n) || n < 1 || n > entryPages(card, p)) return none;
+  const cur = entryOf(card, p, n) || {};
   let d = cur.d, i = cur.i;
   if ('d' in patch) d = typeof patch.d === 'string' && isValidDate(patch.d) ? patch.d : undefined;
   if ('i' in patch) i = (typeof patch.i === 'string' ? patch.i.trim().slice(0, MAX_INFO).trim() : '') || undefined;
   if (d === cur.d && i === cur.i) return none;
-  card.details = card.details || {};
-  if (d || i) card.details[p] = Object.assign({}, d ? { d: d } : {}, i ? { i: i } : {}); else delete card.details[p];
+  writeEntry(card, p, n, d, i);
   saveToStorage();
   return { changed: true };
 }

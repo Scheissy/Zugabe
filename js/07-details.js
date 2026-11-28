@@ -17,22 +17,55 @@ function clearSelectionSoon() {
 
 // Dialog: Datum (Datumsfeld, "Heute", "Entfernen") und Info-Text. Alles ist optional und wird sofort gespeichert.
 let detailPos = -1;
+let detailEntry = 1;   // Zählnummer, deren Datum und Info der Dialog gerade zeigt (1 bis entryPages)
 function openDetails(p) {
   const card = appState.cards[appState.activeGame];
   const c = card && card.cells[p];
   if (c === null || c === undefined) return;            // Freifeld und ungültige Felder haben keine Details
   detailPos = p;
   lupePos = p;
-  const det = detailsOf(card, p) || {};
+  detailEntry = entryPages(card, p);   // bei mehreren Zählnummern zuerst der letzte Eintrag
   document.getElementById('detailTitle').textContent = isSpecialEntry(c) ? c.t : c;
-  document.getElementById('detailDate').value = det.d || '';
-  document.getElementById('detailInfo').value = det.i || '';
+  loadDetailEntry();
   renderLupe();
   renderCountRow();
   renderMarkRow();
   renderDetailSpecial(false);
   clearSelectionSoon();
   openModal('detailModal');
+}
+// Datum und Info der gewählten Zählnummer in die Eingabefelder laden und die Blätter-Zeile aktualisieren.
+function loadDetailEntry() {
+  const card = appState.cards[appState.activeGame];
+  const e = (card && entryOf(card, detailPos, detailEntry)) || {};
+  document.getElementById('detailDate').value = e.d || '';
+  document.getElementById('detailInfo').value = e.i || '';
+  renderDetailPager();
+}
+// Blätter-Zeile „‹ Eintrag 3 von 7 ›“: nur sichtbar, wenn das Feld mehrere Zählnummern hat.
+function renderDetailPager() {
+  const card = appState.cards[appState.activeGame];
+  const pages = card ? entryPages(card, detailPos) : 1;
+  document.getElementById('detailPager').style.display = pages > 1 ? '' : 'none';
+  document.getElementById('detailPagerLabel').textContent = `Eintrag ${detailEntry} von ${pages}`;
+  document.getElementById('detailPagePrev').disabled = detailEntry <= 1;
+  document.getElementById('detailPageNext').disabled = detailEntry >= pages;
+}
+function detailPage(dir) {
+  const card = appState.cards[appState.activeGame];
+  if (!card) return;
+  const n = Math.min(Math.max(detailEntry + dir, 1), entryPages(card, detailPos));
+  if (n === detailEntry) return;
+  detailEntry = n;
+  loadDetailEntry();
+}
+// Nach einer Änderung des Zählers: gibt es mehr Einträge, springt der Dialog auf den neuen letzten (dessen Datum ggf. automatisch gesetzt wurde);
+// gibt es weniger, bleibt er höchstens am Ende.
+function syncDetailEntry(pagesBefore) {
+  const card = appState.cards[appState.activeGame];
+  const pages = entryPages(card, detailPos);
+  if (pages > pagesBefore || detailEntry > pages) detailEntry = pages;
+  loadDetailEntry();
 }
 // Kombi- und Zählfelder: Überblick im Dialog. Kombi-Feld: Stand und alle Punkte (abgehakt oder offen, auch eigene Einträge), bearbeitet wird
 // in der Checkliste („Checkliste bearbeiten“). Zählfeld: Stand mit − / ＋ und Zahleneingabe, direkt hier änderbar. Bei Textfeldern bleibt der Bereich weg.
@@ -63,10 +96,10 @@ function renderDetailSpecial(keepInput) {
     + (c.e ? eigeneZaehlende(card, detailPos).map(x => row(true, x, true)).join('') : '');
 }
 function applyDetailZahl(n, keepInput) {
+  const pagesBefore = entryPages(appState.cards[appState.activeGame], detailPos);
   const r = setZahl(appState.activeGame, detailPos, n);
   if (r.changed) {
-    const card = appState.cards[appState.activeGame];
-    document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Erreichen des Schwellwerts automatisch gesetzt worden sein
+    syncDetailEntry(pagesBefore);
     renderBoard();
     if (r.justWon) showToast('Bingo!');
   }
@@ -111,9 +144,10 @@ function renderMarkRow() {
 function onDetailMark(want) {
   const card = appState.cards[appState.activeGame];
   if (!card || typeof card.cells[detailPos] !== 'string' || card.marks.includes(detailPos) === !!want) { renderMarkRow(); return; }
+  const pagesBefore = entryPages(card, detailPos);
   const r = toggleMark(appState.activeGame, detailPos);
   if (r.changed) {
-    document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Anhaken automatisch gesetzt worden sein
+    syncDetailEntry(pagesBefore);
     renderBoard();
     if (r.justWon) showToast('Bingo!');
   }
@@ -122,16 +156,17 @@ function onDetailMark(want) {
 function countStep(dir) {
   const card = appState.cards[appState.activeGame];
   if (!card || !zaehlerAn()) return;
+  const pagesBefore = entryPages(card, detailPos);
   const r = setCount(appState.activeGame, detailPos, countOf(card, detailPos) + dir);
   if (!r.changed) return;
-  document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Markieren automatisch gesetzt worden sein
+  syncDetailEntry(pagesBefore);
   renderBoard();
   renderCountRow();
   if (r.justWon) showToast('Bingo!');
 }
 function afterDetailChange(r) { if (r.changed) renderBoard(); }   // zeichnet auch die Lupe neu
-function onDetailDate(v) { afterDetailChange(setDetail(appState.activeGame, detailPos, { d: v })); }
-function onDetailInfo(v) { afterDetailChange(setDetail(appState.activeGame, detailPos, { i: v })); }
+function onDetailDate(v) { afterDetailChange(setDetail(appState.activeGame, detailPos, { d: v }, detailEntry)); }
+function onDetailInfo(v) { afterDetailChange(setDetail(appState.activeGame, detailPos, { i: v }, detailEntry)); }
 function detailToday() {
   const t = todayStr();
   document.getElementById('detailDate').value = t;

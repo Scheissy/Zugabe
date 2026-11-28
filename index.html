@@ -86,6 +86,11 @@
 </div>
 <div class="detail-hint">Antippen des Felds zählt als 1. Für jedes weitere Mal hier hochzählen.</div>
 </div>
+<div class="detail-pager" id="detailPager" style="display:none">
+<button type="button" class="zoom-btn" id="detailPagePrev" onclick="detailPage(-1)" aria-label="Voriger Eintrag">‹</button>
+<span class="detail-pager-label" id="detailPagerLabel" aria-live="polite"></span>
+<button type="button" class="zoom-btn" id="detailPageNext" onclick="detailPage(1)" aria-label="Nächster Eintrag">›</button>
+</div>
 <label class="detail-label" for="detailDate">Datum</label>
 <div class="detail-date-row">
 <input type="date" id="detailDate" class="detail-input" onchange="onDetailDate(this.value)">

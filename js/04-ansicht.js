@@ -173,8 +173,9 @@ function renderLupe() {
   const full = isSpecialEntry(c) ? c.t : c;
   const meta = isCounterCell(c) ? (isMarked(card, lupePos) ? `geschafft · ${zahlText(c, zahlOf(card, lupePos))}` : `${zahlOf(card, lupePos)}/${c.ab}${c.u ? ' ' + c.u : ''}`)
     : isComboEntry(c) ? `☑ ${comboCount(card, lupePos)}/${c.ab}` : (card.marks.includes(lupePos) ? 'markiert' + (zaehlerAn() && countOf(card, lupePos) > 1 ? ' · ' + countOf(card, lupePos) + '×' : '') : 'nicht markiert');
-  const det = detailsOf(card, lupePos);
+  const det = latestEntry(card, lupePos), pages = entryPages(card, lupePos);   // bei mehreren Zählnummern der letzte Eintrag mit Inhalt
   el.innerHTML = `<span class="lupe-text">${esc(full)}</span><small>${esc(meta)}</small>`
+    + (det && pages > 1 ? `<span class="lupe-detail">Eintrag ${det.n} von ${pages}</span>` : '')
     + (det && det.d ? `<span class="lupe-detail">Datum: ${esc(formatDate(det.d))}</span>` : '')
     + (det && det.i ? `<span class="lupe-info">${esc(det.i)}</span>` : '')
     + `<button type="button" class="lupe-edit" onclick="openDetails(${lupePos})">${det ? 'Datum &amp; Info bearbeiten' : 'Datum &amp; Info ergänzen'}</button>`;
