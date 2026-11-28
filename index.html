@@ -73,6 +73,10 @@
 </div>
 <button type="button" class="prog-quick-btn" id="detailSpecialEdit" onclick="detailEditSpecial()">Checkliste bearbeiten</button>
 </div>
+<div class="detail-mark" id="detailMarkRow" style="display:none">
+<label class="combo-row"><input type="checkbox" id="detailMark" onchange="onDetailMark(this.checked)"><span>Geschafft</span></label>
+<div class="detail-hint">Wie das Antippen des Felds. Dieser Schalter erscheint, solange der Zähler in den Einstellungen aus ist.</div>
+</div>
 <div class="detail-count" id="detailCountRow">
 <span class="detail-label">Anzahl</span>
 <div class="count-stepper">

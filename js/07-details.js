@@ -29,6 +29,7 @@ function openDetails(p) {
   document.getElementById('detailInfo').value = det.i || '';
   renderLupe();
   renderCountRow();
+  renderMarkRow();
   renderDetailSpecial(false);
   clearSelectionSoon();
   openModal('detailModal');
@@ -98,6 +99,25 @@ function renderCountRow() {
   document.getElementById('countVal').textContent = String(n);
   document.getElementById('countMinus').disabled = n <= 1;
   document.getElementById('countPlus').disabled = n >= MAX_COUNT;
+}
+// Textfelder ohne Zähler (Einstellung „Zähler“ aus): Schalter „Geschafft“ statt der Zeile „Anzahl“ – markiert und entmarkiert das Feld wie das Antippen.
+function renderMarkRow() {
+  const card = appState.cards[appState.activeGame];
+  const c = card && card.cells[detailPos];
+  const show = typeof c === 'string' && !zaehlerAn();
+  document.getElementById('detailMarkRow').style.display = show ? '' : 'none';
+  if (show) document.getElementById('detailMark').checked = card.marks.includes(detailPos);
+}
+function onDetailMark(want) {
+  const card = appState.cards[appState.activeGame];
+  if (!card || typeof card.cells[detailPos] !== 'string' || card.marks.includes(detailPos) === !!want) { renderMarkRow(); return; }
+  const r = toggleMark(appState.activeGame, detailPos);
+  if (r.changed) {
+    document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Anhaken automatisch gesetzt worden sein
+    renderBoard();
+    if (r.justWon) showToast('Bingo!');
+  }
+  renderMarkRow();
 }
 function countStep(dir) {
   const card = appState.cards[appState.activeGame];

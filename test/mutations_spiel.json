@@ -16,7 +16,8 @@
   "test/test_umstellung.js",
   "test/test_eigene_zeilen.js",
   "test/test_zaehlfeld.js",
-  "test/test_details_spezial.js"
+  "test/test_details_spezial.js",
+  "test/test_details_geschafft.js"
  ],
  "mutations": [
   {
@@ -960,6 +961,36 @@
    "file": "js/03-spiel.js",
    "old": "if (k && !seen.has(k)) { seen.add(k); out.push(x); }",
    "new": "if (k) { seen.add(k); out.push(x); }"
+  },
+  {
+   "name": "ZG1 Schalter „Geschafft“ auch bei eingeschaltetem Zähler",
+   "file": "js/07-details.js",
+   "old": "const show = typeof c === 'string' && !zaehlerAn();",
+   "new": "const show = typeof c === 'string';"
+  },
+  {
+   "name": "ZG2 Schalter „Geschafft“ fehlt bei ausgeschaltetem Zähler",
+   "file": "js/07-details.js",
+   "old": "const show = typeof c === 'string' && !zaehlerAn();",
+   "new": "const show = false;"
+  },
+  {
+   "name": "ZG3 Schalter zeigt den gespeicherten Stand nicht",
+   "file": "js/07-details.js",
+   "old": "if (show) document.getElementById('detailMark').checked = card.marks.includes(detailPos);",
+   "new": "if (show) document.getElementById('detailMark').checked = false;"
+  },
+  {
+   "name": "ZG4 Schalter ändert das Feld nicht",
+   "file": "js/07-details.js",
+   "old": "  const r = toggleMark(appState.activeGame, detailPos);\n  if (r.changed) {\n    document.getElementById('detailDate')",
+   "new": "  const r = { changed: false };\n  if (r.changed) {\n    document.getElementById('detailDate')"
+  },
+  {
+   "name": "ZG5 Datum nach dem Anhaken erscheint nicht im Dialog",
+   "file": "js/07-details.js",
+   "old": "document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Anhaken",
+   "new": "void 0;   // Datum kann beim Anhaken"
   }
  ]
 }

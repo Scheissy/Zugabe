@@ -85,6 +85,8 @@ button { font-family: inherit; color: inherit; }
 .lupe-detail { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; }
 .lupe-info { display: block; font-size: 14px; line-height: 1.4; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .lupe-edit { margin-top: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.detail-mark { padding-bottom: 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.detail-mark .combo-row { border-bottom: none; padding: 8px 2px; }
 .detail-count { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
 .detail-count .detail-hint { grid-column: 1 / -1; }
 .count-stepper { display: flex; align-items: center; gap: 8px; }
