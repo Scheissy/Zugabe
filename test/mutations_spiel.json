@@ -557,8 +557,8 @@
   {
    "name": "C2 Zähler über 99 erlaubt",
    "file": "js/03-spiel.js",
-   "old": "|| n < 1 || n > MAX_COUNT) return none;",
-   "new": "|| n < 1) return none;"
+   "old": "|| n < 0 || n > MAX_COUNT) return none;",
+   "new": "|| n < 0) return none;"
   },
   {
    "name": "C3 Kombi-Felder bekommen einen Zähler",
@@ -991,6 +991,24 @@
    "file": "js/07-details.js",
    "old": "document.getElementById('detailDate').value = (detailsOf(card, detailPos) || {}).d || '';   // Datum kann beim Anhaken",
    "new": "void 0;   // Datum kann beim Anhaken"
+  },
+  {
+   "name": "C12 Zähler 0 nimmt die Markierung nicht heraus",
+   "file": "js/03-spiel.js",
+   "old": "    if (n === 0) { card.marks = card.marks.filter(x => x !== p); if (card.counts) delete card.counts[p]; return; }\n",
+   "new": "    if (n === 0) return;\n"
+  },
+  {
+   "name": "C13 Zähler 0 löscht den gespeicherten Zähler nicht",
+   "file": "js/03-spiel.js",
+   "old": "    if (n === 0) { card.marks = card.marks.filter(x => x !== p); if (card.counts) delete card.counts[p]; return; }\n",
+   "new": "    if (n === 0) { card.marks = card.marks.filter(x => x !== p); return; }\n"
+  },
+  {
+   "name": "C14 Minus im Dialog bleibt bei 1 gesperrt",
+   "file": "js/07-details.js",
+   "old": "document.getElementById('countMinus').disabled = n <= 0;",
+   "new": "document.getElementById('countMinus').disabled = n <= 1;"
   }
  ]
 }

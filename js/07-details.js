@@ -97,7 +97,7 @@ function renderCountRow() {
   if (!show) return;
   const n = countOf(card, detailPos);
   document.getElementById('countVal').textContent = String(n);
-  document.getElementById('countMinus').disabled = n <= 1;
+  document.getElementById('countMinus').disabled = n <= 0;
   document.getElementById('countPlus').disabled = n >= MAX_COUNT;
 }
 // Textfelder ohne Zähler (Einstellung „Zähler“ aus): Schalter „Geschafft“ statt der Zeile „Anzahl“ – markiert und entmarkiert das Feld wie das Antippen.

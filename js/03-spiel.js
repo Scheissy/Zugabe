@@ -201,15 +201,17 @@ function setDetail(id, p, patch) {
   return { changed: true };
 }
 
-// Zähler eines Textfelds setzen (1 bis MAX_COUNT): wie oft das Feld "geschafft" wurde. Das Antippen des Felds entspricht 1.
-// Auf einem noch nicht markierten Feld markiert das Feld (und trägt ggf. das Datum ein). Kombi-Felder haben keinen Zähler.
+// Zähler eines Textfelds setzen (0 bis MAX_COUNT): wie oft das Feld "geschafft" wurde. Das Antippen des Felds entspricht 1.
+// Auf einem noch nicht markierten Feld markiert das Feld (und trägt ggf. das Datum ein). 0 nimmt die Markierung wieder heraus (das Datum bleibt,
+// wie beim Antippen). Kombi- und Zählfelder haben diesen Zähler nicht.
 function setCount(id, p, n) {
   const none = { changed: false, won: false, justWon: false };
   const game = gameById(id);
   const card = appState.cards[id];
-  if (!zaehlerAn() || !game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || typeof card.cells[p] !== 'string' || !Number.isInteger(n) || n < 1 || n > MAX_COUNT) return none;
+  if (!zaehlerAn() || !game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || typeof card.cells[p] !== 'string' || !Number.isInteger(n) || n < 0 || n > MAX_COUNT) return none;
   if (countOf(card, p) === n) return none;
   return applyChange(game, card, () => {
+    if (n === 0) { card.marks = card.marks.filter(x => x !== p); if (card.counts) delete card.counts[p]; return; }
     if (!card.marks.includes(p)) { card.marks.push(p); card.marks.sort((a, b) => a - b); }
     card.counts = card.counts || {};
     if (n > 1) card.counts[p] = n; else delete card.counts[p];

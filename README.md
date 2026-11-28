@@ -63,7 +63,7 @@ Sicherungen aus der Zeit vor dem Umbau lassen sich so weiter einlesen.
 ### Zähler (Felder mehrfach werten)
 
 Ein Textfeld kann mehrfach „geschafft“ werden. Das Antippen des Felds zählt als **1**; hochgezählt wird im Dialog „Datum & Info“ (Feld lang drücken oder in der Lupe)
-mit − und ＋ in der Zeile „Anzahl“ (1 bis 99).
+mit − und ＋ in der Zeile „Anzahl“ (0 bis 99; **0 nimmt die Markierung wieder heraus**, das Datum bleibt wie beim Antippen).
 
 - Ab 2 zeigt das Feld unten rechts „×N“, die Lupe nennt „markiert · N×“. Auf einem unmarkierten Feld markiert ＋ das Feld (= 1, mit automatischem Datum).
 - Das Antippen eines Felds mit Zähler über 1 fragt vor dem Entmarkieren nach, weil die Zählung dabei verloren geht. Bei Zählerstand 1 geht es wie bisher direkt.
