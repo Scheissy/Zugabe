@@ -79,16 +79,14 @@ function isComboEntry(f) { return isObj(f) && !isCounterEntry(f); }
 function isSpecialEntry(f) { return isObj(f); }
 function feldText(f) { return isObj(f) ? f.text : f; }
 // Die Felder eines Spiels nach Art sortiert, Schlüssel = Text wie auf der Karte (auf MAX_FELD_LEN gekürzt):
-// { plain: Set der Textfelder, combos: Map Text -> Kombi-Feld, counters: Map Text -> Zählfeld }.
+// Je Feld-Typ (FIELD_TYPES): { text: Map, combo: Map, counter: Map }, jeweils Text -> Feld im Spiel.
 function fieldIndex(game) {
-  const plain = new Set(), combos = new Map(), counters = new Map();
+  const index = { text: new Map(), combo: new Map(), counter: new Map() };
   game.felder.forEach(f => {
     const key = String(feldText(f)).slice(0, MAX_FELD_LEN);
-    if (isCounterEntry(f)) counters.set(key, f);
-    else if (isComboEntry(f)) combos.set(key, f);
-    else plain.add(key);
+    index[entryType(f).id].set(key, f);
   });
-  return { plain: plain, combos: combos, counters: counters };
+  return index;
 }
 
 // Prüft ein Zählfeld. Rückgabe: Liste von Fehlertexten (leer = in Ordnung).
@@ -151,8 +149,7 @@ function validateGames(list) {
       add(id, 'fehler', 'felder muss eine Liste aus nicht-leeren Texten, Kombi-Feldern oder Zählfeldern sein');
       return;
     }
-    g.felder.filter(isComboEntry).forEach(f => comboProblems(f).forEach(m => add(id, 'fehler', m)));
-    g.felder.filter(isCounterEntry).forEach(f => counterProblems(f).forEach(m => add(id, 'fehler', m)));
+    FIELD_TYPE_LIST.forEach(type => g.felder.filter(f => entryType(f) === type).forEach(f => type.problems(f).forEach(m => add(id, 'fehler', m))));
     const norm = g.felder.map(f => String(feldText(f)).trim().toLowerCase());
     const dups = norm.filter((f, k) => norm.indexOf(f) !== k);
     if (dups.length) add(id, 'fehler', 'doppelte Felder: ' + [...new Set(dups)].join(', '));

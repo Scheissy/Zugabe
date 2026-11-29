@@ -111,7 +111,7 @@ function fitBoard() {
   board.querySelectorAll('.cell').forEach(el => {
     const c = card.cells[+el.dataset.p];
     if (c === null || c === undefined) return;
-    const combo = isSpecialEntry(c), full = combo ? c.t : c;
+    const type = cellType(c), combo = type.hasProgressLine, full = type.text(c);
     const kurz = appState.settings.useKurz ? kurzOf(game, full) : '';
     const variants = [displayText(full)];
     if (kurz && kurz !== full) variants.push(displayText(kurz));

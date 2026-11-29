@@ -167,6 +167,20 @@ Mit `eigene: true` kann man zusätzlich zu den festen Punkten eigene Einträge e
 2. Skript-Tag in `index.html`, Name in `BINGO_EXPECTED_PARTS` (`js/99-main.js`), Eintrag in `ASSETS` (`sw.js`)
 3. `./test/run-tests.sh split_files` zeigt, wenn eine der drei Stellen fehlt
 
+## Feld-Typen (Text, Kombi-Feld, Zählfeld)
+
+Was je Art von Feld anders ist, steht in **einer Tabelle**: `FIELD_TYPES` in `js/03b-feldtypen.js` (je Typ: Prüfung der Spieldaten, Zelle auf der Karte,
+Bereinigung beim Laden, „geschafft“-Regel, Zählnummern, Anzeige auf dem Spielfeld, Zeile in der Lupe, Bereich im Dialog „Datum & Info“, Vergleich beim Import).
+Die anderen Dateien fragen mit `entryType(f)` (Eintrag in den Spieldaten) bzw. `cellType(c)` (Zelle auf der Karte) nach dem Typ.
+
+Einen neuen Typ ergänzen:
+1. Eintrag in `FIELD_TYPES` (und in `FIELD_TYPE_LIST`) sowie die Erkennung in `entryType` / `cellType`.
+2. Seine Hilfsfunktionen: Zelle aus dem Spieleintrag (`…Cell`), Bereinigung (`sanitize…Cell` in `02-storage.js`), Prüfung (`…Problems` in `01-data.js`), Vergleich (`same…` in `08-sicherung.js`).
+3. Hat er einen eigenen Dialog: dessen Funktionen in `04-ansicht.js`. Eigene Karten-Daten (wie `checks`, `stand`) bei `sanitizeCard` und `createCard` ergänzen.
+4. Mutationen in `test/mutations_spiel.json` und Tests ergänzen, dann `./test/run-tests.sh` und die Mutationskontrolle.
+
+Bewusst **nicht** in der Tabelle: die Aktionen, die nur ein Typ kennt (Häkchen setzen, Zählerstand ändern - `toggleCheck`, `setZahl` …), und die Karten-Daten je Typ in `sanitizeCard`.
+
 ## Tests
 
 Alle Test-Dateien liegen in `test/`. `npm install`, dann `./test/run-tests.sh`. Übersicht in `test/TESTS.md`.

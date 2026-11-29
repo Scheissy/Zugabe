@@ -17,7 +17,7 @@ function createCard(game, seed) {
   for (let p = 0; p < total; p++) {
     if (free.includes(p)) { cells.push(null); continue; }
     const f = game.felder[pool[k++]];
-    cells.push(isCounterEntry(f) ? counterCell(f) : isComboEntry(f) ? comboCell(f) : f);
+    cells.push(entryType(f).cell(f));
   }
   return { seed: seed, cells: cells, marks: [], checks: {}, eigene: {}, details: {}, counts: {}, stand: {} };
 }
@@ -68,10 +68,7 @@ function comboCount(card, p) {
 // Zählfeld ab dem Schwellwert.
 function isMarked(card, p) {
   const c = card.cells[p];
-  if (c === null) return true;
-  if (isCounterCell(c)) return zahlOf(card, p) >= c.ab;
-  if (isComboEntry(c)) return comboCount(card, p) >= c.ab;
-  return card.marks.includes(p);
+  return c === null || cellType(c).isMarked(card, p, c);
 }
 
 // Alle Reihen, Spalten und die zwei Diagonalen als Listen von Positionen.
@@ -122,16 +119,12 @@ function countOf(card, p) {
 // Zählfeld = Zählerstand, Textfeld = Zähler (nur bei eingeschaltetem Zähler), sonst 1. Mindestens 1.
 function entryPages(card, p) {
   const c = card.cells[p];
-  if (isCounterCell(c)) return Math.max(1, zahlOf(card, p));
-  if (typeof c === 'string' && zaehlerAn()) return Math.max(1, countOf(card, p));
-  return 1;
+  return cellType(c).pages(card, p, c);
 }
 // Wie oft das Feld gezählt wurde (Textfeld: Zähler, Zählfeld: Zählerstand, Kombi-Feld: 1 sobald es zählt) - für das automatische Datum.
 function entryCount(card, p) {
   const c = card.cells[p];
-  if (isCounterCell(c)) return zahlOf(card, p);
-  if (typeof c === 'string') return countOf(card, p);
-  return c !== null && isMarked(card, p) ? 1 : 0;
+  return cellType(c).count(card, p, c);
 }
 // Datum und Info der Zählnummer n ({ d, i } oder null).
 function entryOf(card, p, n) {

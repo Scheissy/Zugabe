@@ -37,6 +37,6 @@ Neue Testdateien: bitte hier eine Zeile ergänzen, sonst verliert die Liste mit 
 ## Hilfsdateien
 
 - `test-helpers.js` – gemeinsame Helfer (`ROOT` = Projektordner, eine Ebene über `test/`): `loadApp()` (Optionen `dataScript`, `dataPath`, `storage`, `transformHtml`, `trackErrors`), `reloadWithState()` (echter Neustart über den Speicherstand), `createChecker()`, `createHelpers(w, d)` (`click`, `cells`, `cell`, `markedPositions`, `visible`, `modalOpen`, `openGameById`). Neue Tests sollen diese Helfer nutzen.
-- `mutation-check.js` – Mutationskontrolle (aus rbf2027 übernommen): baut absichtlich einen Fehler ein und prüft, ob die Tests ihn bemerken. Aufruf (aus dem Projektordner): `node test/mutation-check.js test/mutations_spiel.json`. Aktueller Stand: 125 von 125 Mutationen erkannt.
+- `mutation-check.js` – Mutationskontrolle (aus rbf2027 übernommen): baut absichtlich einen Fehler ein und prüft, ob die Tests ihn bemerken. Aufruf (aus dem Projektordner): `node test/mutation-check.js test/mutations_spiel.json`. Aktuell 192 Mutationen; nach größeren Umbauten den vollständigen Lauf wiederholen.
 - `mutations_spiel.json` – Mutationen für Logik, Speicher, Modal, Escaping, Kombi-Felder, eigene Einträge, Lupe, Textanpassung, Zoom Datum und Info Sicherung und Zähler.
 - `run-tests.sh` – führt alle (oder gezielt einzelne) `test_*.js` aus.

@@ -15,18 +15,23 @@ const DEFAULT_SETTINGS = { confirmNewCard: true, showCounter: true, useKurz: tru
 // Die Feldtexte werden mitgespeichert: eine laufende Karte bleibt auch dann gleich, wenn bingo-data.js geändert wird.
 let appState = { cards: {}, settings: { ...DEFAULT_SETTINGS }, activeGame: '' };
 
-// Bereinigt eine gespeicherte Zelle: Text, Kombi-Feld { t, p, ab } oder null (Freifeld).
+// Bereinigt eine gespeicherte Zelle: Text, Kombi-Feld { t, p, ab }, Zählfeld oder null (Freifeld); die Arten stehen in FIELD_TYPES.
 // undefined = ungültig.
 function sanitizeCell(c) {
   if (c === null) return null;
-  if (typeof c === 'string') return c ? c.slice(0, MAX_FELD_LEN) : undefined;
-  if (isCounterCell(c)) {   // Zählfeld { t, ab, z: true, u }
-    if (typeof c.t !== 'string' || !c.t || !Number.isInteger(c.ab) || c.ab < 1 || c.ab > MAX_ZAHL) return undefined;
-    const z = { t: c.t.slice(0, MAX_FELD_LEN), ab: c.ab, z: true };
-    if (typeof c.u === 'string' && c.u.trim()) z.u = c.u.trim().slice(0, MAX_EINHEIT);
-    return z;
-  }
-  if (!isComboEntry(c) || typeof c.t !== 'string' || !c.t || !Array.isArray(c.p)) return undefined;
+  if (typeof c !== 'string' && !isObj(c)) return undefined;
+  return cellType(c).sanitize(c);
+}
+// Zählfeld { t, ab, z: true, u }
+function sanitizeCounterCell(c) {
+  if (typeof c.t !== 'string' || !c.t || !Number.isInteger(c.ab) || c.ab < 1 || c.ab > MAX_ZAHL) return undefined;
+  const z = { t: c.t.slice(0, MAX_FELD_LEN), ab: c.ab, z: true };
+  if (typeof c.u === 'string' && c.u.trim()) z.u = c.u.trim().slice(0, MAX_EINHEIT);
+  return z;
+}
+// Kombi-Feld { t, p, ab } (mit e: true und optional h bei eigenen Einträgen)
+function sanitizeComboCell(c) {
+  if (typeof c.t !== 'string' || !c.t || !Array.isArray(c.p)) return undefined;
   const eig = c.e === true;
   if (c.p.length < (eig ? 0 : 2) || c.p.length > MAX_PUNKTE || c.p.some(x => typeof x !== 'string' || !x)
     || !Number.isInteger(c.ab) || c.ab < 1 || c.ab > c.p.length + (eig ? MAX_EIGENE : 0)) return undefined;
@@ -132,7 +137,7 @@ function sanitizeSettings(raw) {
 // die Zelle wird zum Kombi-Feld ohne Häkchen; die frühere einfache Markierung und ein Zähler dieses Felds entfallen
 // (das Feld ist ja erst mit genug Häkchen fertig); Datum und Info bleiben. Rückgabe: Liste { text, wasMarked } der umgestellten Felder.
 function migrateCombos(game, card) {
-  const combos = fieldIndex(game).combos;
+  const combos = fieldIndex(game).combo;
   const migrated = [];
   if (!combos.size) return migrated;
   card.cells.forEach((c, p) => {
@@ -150,7 +155,7 @@ function migrateCombos(game, card) {
 // die Zelle wird zum Zählfeld; war das Textfeld markiert, steht der Zähler auf dem Schwellwert (oder auf der früheren Anzahl, wenn die
 // größer war), damit das Feld geschafft bleibt. Datum und Info bleiben. Rückgabe: Liste { text, wasMarked, wert } der umgestellten Felder.
 function migrateCounters(game, card) {
-  const counters = fieldIndex(game).counters;
+  const counters = fieldIndex(game).counter;
   const migrated = [];
   if (!counters.size) return migrated;
   card.stand = card.stand || {};

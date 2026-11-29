@@ -114,22 +114,7 @@ function renderBoard() {
   board.innerHTML = card.cells.map((c, p) => {
     const w = win.has(p) ? ' win' : '';
     if (c === null) return `<div class="cell n${n} free marked${w}" data-p="${p}">Frei</div>`;
-    if (isCounterCell(c)) {
-      const k = zahlOf(card, p), m = isMarked(card, p);
-      const lab = displayText(appState.settings.useKurz && kurzOf(game, c.t) || c.t);
-      return `<button type="button" class="cell n${n} counter${lab !== displayText(c.t) ? ' kurz' : ''}${m ? ' marked' : ''}${w}${hasInfo(card, p) ? ' info' : ''}" data-p="${p}" aria-haspopup="dialog" aria-label="${esc(c.t)}, ${esc(zahlText(c, k))} von ${c.ab}" title="${esc(c.t)}" onclick="openZahl(${p})"><span class="cell-text">${esc(lab)}</span><span class="cell-progress">${m ? '✓ ' + k : k + '/' + c.ab}</span></button>`;
-    }
-    if (isComboEntry(c)) {
-      const k = comboCount(card, p);
-      const lab = displayText(appState.settings.useKurz && kurzOf(game, c.t) || c.t);
-      return `<button type="button" class="cell n${n} combo${lab !== displayText(c.t) ? ' kurz' : ''}${isMarked(card, p) ? ' marked' : ''}${w}${hasInfo(card, p) ? ' info' : ''}" data-p="${p}" aria-haspopup="dialog" aria-label="${esc(c.t)}, ${k} von ${c.ab} Häkchen" title="${esc(c.t)}" onclick="openCombo(${p})"><span class="cell-text">${esc(lab)}</span><span class="cell-progress">☑ ${k}/${c.ab}</span></button>`;
-    }
-    const m = card.marks.includes(p);
-    const lab = displayText(appState.settings.useKurz && kurzOf(game, c) || c);
-    const cnt = zaehlerAn() ? countOf(card, p) : 0;
-    const ariaText = esc(c) + (cnt > 1 ? ', ' + cnt + ' mal' : '');
-    const full = lab !== displayText(c) ? ` aria-label="${ariaText}" title="${esc(c)}"` : (cnt > 1 ? ` aria-label="${ariaText}"` : '');
-    return `<button type="button" class="cell n${n}${lab !== displayText(c) ? ' kurz' : ''}${m ? ' marked' : ''}${w}${hasInfo(card, p) ? ' info' : ''}" data-p="${p}"${cnt > 1 ? ` data-n="${cnt}"` : ''}${full} aria-pressed="${m}" onclick="onCell(${p})">${esc(lab)}</button>`;
+    return cellType(c).cellHtml({ game: game, card: card, p: p, c: c, n: n, w: w });
   }).join('');
   renderLupe();
   fitBoard();
@@ -170,9 +155,8 @@ function renderLupe() {
   if (!on) return;
   const c = lupePos >= 0 ? card.cells[lupePos] : null;
   if (c === null || c === undefined) { el.innerHTML = '<small>Tippe ein Feld an, um den ganzen Text hier zu lesen. Lang drücken: Datum &amp; Info.</small>'; return; }
-  const full = isSpecialEntry(c) ? c.t : c;
-  const meta = isCounterCell(c) ? (isMarked(card, lupePos) ? `geschafft · ${zahlText(c, zahlOf(card, lupePos))}` : `${zahlOf(card, lupePos)}/${c.ab}${c.u ? ' ' + c.u : ''}`)
-    : isComboEntry(c) ? `☑ ${comboCount(card, lupePos)}/${c.ab}` : (card.marks.includes(lupePos) ? 'markiert' + (zaehlerAn() && countOf(card, lupePos) > 1 ? ' · ' + countOf(card, lupePos) + '×' : '') : 'nicht markiert');
+  const full = cellText(c);
+  const meta = cellType(c).lupeMeta(card, lupePos, c);
   const det = latestEntry(card, lupePos), pages = entryPages(card, lupePos);   // bei mehreren Zählnummern der letzte Eintrag mit Inhalt
   el.innerHTML = `<span class="lupe-text">${esc(full)}</span><small>${esc(meta)}</small>`
     + (det && pages > 1 ? `<span class="lupe-detail">Eintrag ${det.n} von ${pages}</span>` : '')

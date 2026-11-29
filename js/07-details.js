@@ -25,7 +25,7 @@ function openDetails(p) {
   detailPos = p;
   lupePos = p;
   detailEntry = entryPages(card, p);   // bei mehreren Zählnummern zuerst der letzte Eintrag
-  document.getElementById('detailTitle').textContent = isSpecialEntry(c) ? c.t : c;
+  document.getElementById('detailTitle').textContent = cellText(c);
   loadDetailEntry();
   renderLupe();
   renderCountRow();
@@ -72,24 +72,14 @@ function syncDetailEntry(pagesBefore) {
 function renderDetailSpecial(keepInput) {
   const card = appState.cards[appState.activeGame];
   const c = card && card.cells[detailPos];
-  const counter = isCounterCell(c), combo = isComboEntry(c);
+  const type = c === null || c === undefined ? null : cellType(c);
   const $ = id => document.getElementById(id);
-  $('detailSpecial').style.display = counter || combo ? '' : 'none';
-  if (!counter && !combo) return;
-  $('detailSpecialLabel').textContent = counter ? 'Zählerstand' : 'Checkliste';
-  $('detailSpecialProgress').textContent = counter ? zahlStatusText(c, zahlOf(card, detailPos)) : comboStatusText(card, detailPos);
+  const has = !!(type && type.renderDetail);
+  $('detailSpecial').style.display = has ? '' : 'none';
+  if (!has) return;
+  ['detailZahlRow', 'detailPoints', 'detailSpecialEdit'].forEach(id => { $(id).style.display = 'none'; });
   $('detailSpecialProgress').classList.toggle('done', isMarked(card, detailPos));
-  $('detailZahlRow').style.display = counter ? '' : 'none';
-  $('detailPoints').style.display = combo ? '' : 'none';
-  $('detailSpecialEdit').style.display = combo ? '' : 'none';
-  if (counter) {
-    fillZahlControls('detailZahl', c, zahlOf(card, detailPos), keepInput);
-    return;
-  }
-  const checked = card.checks[detailPos] || [];
-  const row = (on, text, own) => `<li class="${on ? 'on' : 'off'}${own ? ' own' : ''}"><span class="pt-mark" role="img" aria-label="${on ? 'abgehakt' : 'offen'}">${on ? '☑' : '☐'}</span><span>${esc(text)}</span></li>`;
-  $('detailPoints').innerHTML = c.p.map((name, i) => row(checked.includes(i), name, false)).join('')
-    + (c.e ? eigeneZaehlende(card, detailPos).map(x => row(true, x, true)).join('') : '');
+  type.renderDetail(card, detailPos, c, keepInput);   // Beschriftung, Status und die Zeilen des Typs (js/03b-feldtypen.js)
 }
 function applyDetailZahl(n, keepInput) {
   const pagesBefore = entryPages(appState.cards[appState.activeGame], detailPos);

@@ -82,25 +82,21 @@ function checkImportedCard(game, entry) {
   const notes = migrated.map(m => '„' + m.text + '“ ist jetzt ein Kombi-Feld (Häkchen pro Punkt)' + (m.wasMarked ? '; die frühere einfache Markierung wurde zurückgesetzt.' : '.'));
   // Textfelder, die im Spiel inzwischen Zählfelder sind, ebenso: eine frühere Markierung bleibt als Zählerstand erhalten
   migrateCounters(game, card).forEach(m => notes.push('„' + m.text + '“ ist jetzt ein Zählfeld' + (m.wasMarked ? '; die frühere Markierung gilt als ' + m.wert + ' gezählt.' : '.')));
-  const { plain, combos, counters } = fieldIndex(game);
-  const seen = new Set(), missing = [], changed = [], changedZ = [], dups = [];
+  const index = fieldIndex(game);
+  const seen = new Set(), missing = [], dups = [];
+  const changed = {};   // je Typ (id): Felder, die sich im Spiel geändert haben
   card.cells.forEach(c => {
     if (c === null) return;
-    const key = isSpecialEntry(c) ? c.t : c;
+    const type = cellType(c), key = type.text(c);
     if (seen.has(key)) dups.push(key);
     seen.add(key);
-    if (isCounterCell(c)) {
-      const f = counters.get(c.t);
-      if (!f) missing.push(c.t); else if (!sameCounter(c, f)) changedZ.push(c.t);
-    } else if (isComboEntry(c)) {
-      const f = combos.get(c.t);
-      if (!f) missing.push(c.t); else if (!sameCombo(c, f)) changed.push(c.t);
-    } else if (!plain.has(c)) missing.push(c);
+    const f = index[type.id].get(key);
+    if (!f) missing.push(key);
+    else if (type.same && !type.same(c, f)) (changed[type.id] = changed[type.id] || []).push(key);
   });
   const list = a => a.slice(0, 3).map(x => '„' + x + '“').join(', ') + (a.length > 3 ? ' …' : '');
   if (missing.length) problems.push(missing.length + (missing.length === 1 ? ' Feld ist' : ' Felder sind') + ' im Spiel nicht vorhanden: ' + list(missing));
-  if (changed.length) problems.push('Kombi-Feld hat sich im Spiel geändert: ' + list(changed));
-  if (changedZ.length) problems.push('Zählfeld hat sich im Spiel geändert: ' + list(changedZ));
+  FIELD_TYPE_LIST.forEach(type => { if (changed[type.id]) problems.push(type.changedText + list(changed[type.id])); });
   if (dups.length) problems.push('Ein Feld kommt mehrfach auf der Karte vor: ' + list(dups));
   return { card: problems.length ? null : card, problems: problems, notes: notes };
 }

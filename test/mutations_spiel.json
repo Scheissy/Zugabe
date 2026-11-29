@@ -89,7 +89,7 @@
   },
   {
    "name": "K1 Schwelle: > statt >=",
-   "file": "js/03-spiel.js",
+   "file": "js/03b-feldtypen.js",
    "old": "comboCount(card, p) >= c.ab",
    "new": "comboCount(card, p) > c.ab"
   },
@@ -215,7 +215,7 @@
   },
   {
    "name": "L3 aria-label/Tooltip nicht maskiert",
-   "file": "js/04-ansicht.js",
+   "file": "js/03b-feldtypen.js",
    "old": "const ariaText = esc(c) + (cnt > 1",
    "new": "const ariaText = c + (cnt > 1"
   },
@@ -233,7 +233,7 @@
   },
   {
    "name": "L6 Einstellung 'Kurztexte' wirkungslos",
-   "file": "js/04-ansicht.js",
+   "file": "js/03b-feldtypen.js",
    "old": "const lab = displayText(appState.settings.useKurz && kurzOf(game, c) || c);",
    "new": "const lab = displayText(kurzOf(game, c) || c);"
   },
@@ -413,7 +413,7 @@
   },
   {
    "name": "D11 Hinweispunkt für Info fehlt",
-   "file": "js/04-ansicht.js",
+   "file": "js/03b-feldtypen.js",
    "old": "${m ? ' marked' : ''}${w}${hasInfo(card, p) ? ' info' : ''}\" data-p=\"${p}\"${cnt",
    "new": "${m ? ' marked' : ''}${w}\" data-p=\"${p}\"${cnt"
   },
@@ -444,8 +444,8 @@
   {
    "name": "B1 Fehlende Felder werden beim Import nicht geprüft",
    "file": "js/08-sicherung.js",
-   "old": "} else if (!plain.has(c)) missing.push(c);",
-   "new": "} else if (false) missing.push(c);"
+   "old": "if (!f) missing.push(key);",
+   "new": "if (false) missing.push(key);"
   },
   {
    "name": "B2 Doppelte Felder werden nicht geprüft",
@@ -599,7 +599,7 @@
   },
   {
    "name": "C9 Zählerhinweis fehlt auf dem Feld",
-   "file": "js/04-ansicht.js",
+   "file": "js/03b-feldtypen.js",
    "old": "${cnt > 1 ? ` data-n=\"${cnt}\"` : ''}",
    "new": ""
   },
@@ -659,15 +659,15 @@
   },
   {
    "name": "Q2 Zählerhinweis auf dem Feld trotz 'Zähler aus'",
-   "file": "js/04-ansicht.js",
+   "file": "js/03b-feldtypen.js",
    "old": "const cnt = zaehlerAn() ? countOf(card, p) : 0;",
    "new": "const cnt = countOf(card, p);"
   },
   {
    "name": "Q3 Zahl in der Lupe trotz 'Zähler aus'",
-   "file": "js/04-ansicht.js",
-   "old": "(zaehlerAn() && countOf(card, lupePos) > 1",
-   "new": "(countOf(card, lupePos) > 1"
+   "file": "js/03b-feldtypen.js",
+   "old": "(zaehlerAn() && countOf(card, p) > 1",
+   "new": "(countOf(card, p) > 1"
   },
   {
    "name": "Q4 Rückfrage beim Entmarkieren trotz 'Zähler aus'",
@@ -772,12 +772,6 @@
    "new": "el !== document.activeElement) el.remove(); });"
   },
   {
-   "name": "D11b Hinweispunkt für Info fehlt beim Zählfeld",
-   "file": "js/04-ansicht.js",
-   "old": "${m ? ' marked' : ''}${w}${hasInfo(card, p) ? ' info' : ''}\" data-p=\"${p}\" aria-haspopup",
-   "new": "${m ? ' marked' : ''}${w}\" data-p=\"${p}\" aria-haspopup"
-  },
-  {
    "name": "X2b Frühere Markierung des Zählfelds bleibt",
    "file": "js/02-storage.js",
    "old": "    card.cells[p] = counterCell(f);\n    card.marks = card.marks.filter(x => x !== p);\n",
@@ -785,15 +779,15 @@
   },
   {
    "name": "ZF1 Zählfeld zählt schon bei 1",
-   "file": "js/03-spiel.js",
-   "old": "if (isCounterCell(c)) return zahlOf(card, p) >= c.ab;",
-   "new": "if (isCounterCell(c)) return zahlOf(card, p) >= 1;"
+   "file": "js/03b-feldtypen.js",
+   "old": "isMarked: (card, p, c) => zahlOf(card, p) >= c.ab,",
+   "new": "isMarked: (card, p, c) => zahlOf(card, p) >= 1,"
   },
   {
    "name": "ZF2 Zählfeld zählt erst über dem Schwellwert",
-   "file": "js/03-spiel.js",
-   "old": "if (isCounterCell(c)) return zahlOf(card, p) >= c.ab;",
-   "new": "if (isCounterCell(c)) return zahlOf(card, p) > c.ab;"
+   "file": "js/03b-feldtypen.js",
+   "old": "isMarked: (card, p, c) => zahlOf(card, p) >= c.ab,",
+   "new": "isMarked: (card, p, c) => zahlOf(card, p) > c.ab,"
   },
   {
    "name": "ZF3 Zählerstand ohne Obergrenze",
@@ -875,9 +869,9 @@
   },
   {
    "name": "ZF16 Karte zeigt bei geschafftem Zählfeld keinen Haken",
-   "file": "js/04-ansicht.js",
-   "old": "${m ? '✓ ' + k : k + '/' + c.ab}",
-   "new": "${k + '/' + c.ab}"
+   "file": "js/03b-feldtypen.js",
+   "old": "m ? '✓ ' + k : k + '/' + c.ab",
+   "new": "k + '/' + c.ab"
   },
   {
    "name": "ZF17 Eingetippte Zahl wird nicht begrenzt",
@@ -905,26 +899,26 @@
   },
   {
    "name": "ZS2 Überblick zeigt abgehakte Punkte als offen",
-   "file": "js/07-details.js",
+   "file": "js/03b-feldtypen.js",
    "old": "row(checked.includes(i), name, false)",
    "new": "row(false, name, false)"
   },
   {
    "name": "ZS3 Eigene Einträge fehlen im Überblick",
-   "file": "js/07-details.js",
-   "old": "(c.e ? eigeneZaehlende(card, detailPos).map(x => row(true, x, true)).join('') : '')",
+   "file": "js/03b-feldtypen.js",
+   "old": "(c.e ? eigeneZaehlende(card, p).map(x => row(true, x, true)).join('') : '')",
    "new": "''"
   },
   {
    "name": "ZS4 Punkttext im Überblick nicht maskiert",
-   "file": "js/07-details.js",
+   "file": "js/03b-feldtypen.js",
    "old": "<span>${esc(text)}</span></li>",
    "new": "<span>${text}</span></li>"
   },
   {
    "name": "ZS5 Überblick erscheint auch bei Textfeldern",
    "file": "js/07-details.js",
-   "old": "$('detailSpecial').style.display = counter || combo ? '' : 'none';",
+   "old": "$('detailSpecial').style.display = has ? '' : 'none';",
    "new": "$('detailSpecial').style.display = '';"
   },
   {
@@ -935,8 +929,8 @@
   },
   {
    "name": "ZS9 Dialog „Datum & Info“ zeigt den Zählerstand nicht",
-   "file": "js/07-details.js",
-   "old": "fillZahlControls('detailZahl', c, zahlOf(card, detailPos), keepInput);",
+   "file": "js/03b-feldtypen.js",
+   "old": "fillZahlControls('detailZahl', c, zahlOf(card, p), keepInput);",
    "new": "fillZahlControls('detailZahl', c, 0, keepInput);"
   },
   {
@@ -1013,15 +1007,15 @@
   },
   {
    "name": "ZE3 Einträge pro Zählnummer auch bei ausgeschaltetem Zähler",
-   "file": "js/03-spiel.js",
-   "old": "if (typeof c === 'string' && zaehlerAn()) return Math.max(1, countOf(card, p));",
-   "new": "if (typeof c === 'string') return Math.max(1, countOf(card, p));"
+   "file": "js/03b-feldtypen.js",
+   "old": "pages: (card, p) => zaehlerAn() ? Math.max(1, countOf(card, p)) : 1,",
+   "new": "pages: (card, p) => Math.max(1, countOf(card, p)),"
   },
   {
    "name": "ZE4 Zählfeld hat nur eine Zählnummer",
-   "file": "js/03-spiel.js",
-   "old": "if (isCounterCell(c)) return Math.max(1, zahlOf(card, p));",
-   "new": "if (isCounterCell(c)) return 1;"
+   "file": "js/03b-feldtypen.js",
+   "old": "pages: (card, p) => Math.max(1, zahlOf(card, p)),",
+   "new": "pages: () => 1,"
   },
   {
    "name": "ZE5 Verborgene Zählnummern sind änderbar",
@@ -1136,6 +1130,48 @@
    "file": "js/04-ansicht.js",
    "old": "if (!keepInput) $('Input').value = String(k);",
    "new": "$('Input').value = String(k);"
+  },
+  {
+   "name": "FT1 Zählfeld in den Daten wird als Kombi-Feld erkannt",
+   "file": "js/03b-feldtypen.js",
+   "old": "return isCounterEntry(f) ? FIELD_TYPES.counter : isObj(f) ? FIELD_TYPES.combo : FIELD_TYPES.text;",
+   "new": "return isObj(f) ? FIELD_TYPES.combo : FIELD_TYPES.text;"
+  },
+  {
+   "name": "FT2 Kombi-Zelle auf der Karte wird als Textfeld behandelt",
+   "file": "js/03b-feldtypen.js",
+   "old": ": isObj(c) ? FIELD_TYPES.combo : FIELD_TYPES.text;\n}\n// Voller Text",
+   "new": ": FIELD_TYPES.text;\n}\n// Voller Text"
+  },
+  {
+   "name": "FT3 Import erkennt geänderte Kombi-/Zählfelder nicht",
+   "file": "js/08-sicherung.js",
+   "old": "else if (type.same && !type.same(c, f))",
+   "new": "else if (false)"
+  },
+  {
+   "name": "FT4 Sonderfelder werden in den Spieldaten nicht geprüft",
+   "file": "js/01-data.js",
+   "old": "g.felder.filter(f => entryType(f) === type)",
+   "new": "g.felder.filter(f => type === FIELD_TYPES.text)"
+  },
+  {
+   "name": "FT5 Zellen mit Fortschrittszeile werden beim Anpassen wie Text behandelt",
+   "file": "js/06-passung.js",
+   "old": "combo = type.hasProgressLine,",
+   "new": "combo = false,"
+  },
+  {
+   "name": "FT6 Gespeicherte Zellen ungültiger Art werden nicht abgelehnt",
+   "file": "js/02-storage.js",
+   "old": "if (typeof c !== 'string' && !isObj(c)) return undefined;\n  return cellType(c).sanitize(c);",
+   "new": "return cellType(c).sanitize(c);"
+  },
+  {
+   "name": "FT7 Feldindex legt alles unter Textfelder ab",
+   "file": "js/01-data.js",
+   "old": "index[entryType(f).id].set(key, f);",
+   "new": "index.text.set(key, f);"
   }
  ]
 }
