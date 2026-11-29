@@ -36,8 +36,8 @@
   {
    "name": "M3 Freifeld lässt sich umschalten",
    "file": "js/03-spiel.js",
-   "old": " || card.cells[p] === null || isSpecialEntry(card.cells[p])) {",
-   "new": " || isSpecialEntry(card.cells[p])) {"
+   "old": " || ctx.card.cells[p] === null || isSpecialEntry(ctx.card.cells[p])) return noChange();",
+   "new": " || isSpecialEntry(ctx.card.cells[p])) return noChange();"
   },
   {
    "name": "M4 justWon immer wahr bei Gewinn",
@@ -102,8 +102,8 @@
   {
    "name": "K3 Häkchen an Textfeldern beim Laden behalten",
    "file": "js/02-storage.js",
-   "old": " || !isComboEntry(cells[p])) return;",
-   "new": ") return;"
+   "old": "    if (!isComboEntry(cells[p])) return;\n    const idx",
+   "new": "    const idx"
   },
   {
    "name": "K4 Zähler ignoriert Kombi-Felder",
@@ -132,8 +132,8 @@
   {
    "name": "K8 Kombi-Feld lässt sich wie Textfeld markieren",
    "file": "js/03-spiel.js",
-   "old": " || card.cells[p] === null || isSpecialEntry(card.cells[p])) {",
-   "new": " || card.cells[p] === null || isCounterCell(card.cells[p])) {"
+   "old": " || ctx.card.cells[p] === null || isSpecialEntry(ctx.card.cells[p])) return noChange();",
+   "new": " || ctx.card.cells[p] === null || isCounterCell(ctx.card.cells[p])) return noChange();"
   },
   {
    "name": "K9 Rückfrage übersieht reine Häkchen",
@@ -384,8 +384,8 @@
   {
    "name": "D6 Details am Freifeld bleiben beim Laden",
    "file": "js/02-storage.js",
-   "old": " || cells[p] === null || !e || typeof e !== 'object' || Array.isArray(e)) return;",
-   "new": " || !e || typeof e !== 'object' || Array.isArray(e)) return;"
+   "old": "if (cells[p] === null || !isObj(e)) return;",
+   "new": "if (!isObj(e)) return;"
   },
   {
    "name": "D7 Klick nach langem Drücken markiert trotzdem",
@@ -474,8 +474,8 @@
   {
    "name": "B6 Fremdes Dateiformat wird akzeptiert",
    "file": "js/08-sicherung.js",
-   "old": "Array.isArray(b) || b.format !== BACKUP_FORMAT) return",
-   "new": "Array.isArray(b)) return"
+   "old": "if (!isObj(b) || b.format !== BACKUP_FORMAT) return",
+   "new": "if (!isObj(b)) return"
   },
   {
    "name": "B7 Neuere Sicherungsversion wird akzeptiert",
@@ -558,14 +558,14 @@
   {
    "name": "C2 Zähler über 99 erlaubt",
    "file": "js/03-spiel.js",
-   "old": "|| n < 0 || n > MAX_COUNT) return none;",
-   "new": "|| n < 0) return none;"
+   "old": "|| n < 0 || n > MAX_COUNT) return noChange();",
+   "new": "|| n < 0) return noChange();"
   },
   {
    "name": "C3 Kombi-Felder bekommen einen Zähler",
    "file": "js/03-spiel.js",
-   "old": "|| typeof card.cells[p] !== 'string' || !Number.isInteger(n)",
-   "new": "|| card.cells[p] === null || !Number.isInteger(n)"
+   "old": "if (!ctx || typeof ctx.card.cells[p] !== 'string' || !Number.isInteger(n)",
+   "new": "if (!ctx || ctx.card.cells[p] === null || !Number.isInteger(n)"
   },
   {
    "name": "C4 Zählerstand 1 wird gespeichert",
@@ -576,8 +576,8 @@
   {
    "name": "C5 Zähler bei unmarkierten Feldern bleiben beim Laden",
    "file": "js/02-storage.js",
-   "old": " || !marks.includes(p) || !Number.isInteger(n) || n < 2",
-   "new": " || !Number.isInteger(n) || n < 2"
+   "old": "typeof cells[p] === 'string' && marks.includes(p) && Number.isInteger(n)",
+   "new": "typeof cells[p] === 'string' && Number.isInteger(n)"
   },
   {
    "name": "C6 Zurücksetzen lässt Zähler stehen",
@@ -678,8 +678,8 @@
   {
    "name": "Q5 setCount wirkt trotz 'Zähler aus'",
    "file": "js/03-spiel.js",
-   "old": "  if (!zaehlerAn() || !game ||",
-   "new": "  if (!game ||"
+   "old": "const ctx = zaehlerAn() ? cardContext(id, p) : null;",
+   "new": "const ctx = cardContext(id, p);"
   },
   {
    "name": "Q6 Einstellung 'Zähler' wird nicht geprüft",
@@ -798,8 +798,8 @@
   {
    "name": "ZF3 Zählerstand ohne Obergrenze",
    "file": "js/03-spiel.js",
-   "old": "|| n < 0 || n > MAX_ZAHL) return none;",
-   "new": "|| n < 0) return none;"
+   "old": "|| n < 0 || n > MAX_ZAHL) return noChange();",
+   "new": "|| n < 0) return noChange();"
   },
   {
    "name": "ZF4 Zählerstand 0 wird gespeichert",
@@ -810,8 +810,8 @@
   {
    "name": "ZF5 Zählfeld lässt sich wie Textfeld markieren",
    "file": "js/03-spiel.js",
-   "old": "isSpecialEntry(card.cells[p])) {\n    return { changed: false, won: false, justWon: false };",
-   "new": "isComboEntry(card.cells[p])) {\n    return { changed: false, won: false, justWon: false };"
+   "old": "isSpecialEntry(ctx.card.cells[p])) return noChange();",
+   "new": "isComboEntry(ctx.card.cells[p])) return noChange();"
   },
   {
    "name": "ZF6 Markierungen löschen lässt Zählerstände stehen",
@@ -828,14 +828,14 @@
   {
    "name": "ZF8 Zählerstand auch an Textfeldern gespeichert",
    "file": "js/02-storage.js",
-   "old": "|| !isCounterCell(cells[p]) || !Number.isInteger(n) || n < 1 || n > MAX_ZAHL) return;",
-   "new": "|| !Number.isInteger(n) || n < 1 || n > MAX_ZAHL) return;"
+   "old": "if (isCounterCell(cells[p]) && Number.isInteger(n) && n >= 1 && n <= MAX_ZAHL) stand[p] = n;",
+   "new": "if (Number.isInteger(n) && n >= 1 && n <= MAX_ZAHL) stand[p] = n;"
   },
   {
    "name": "ZF9 Gespeicherter Zählerstand ohne Obergrenze",
    "file": "js/02-storage.js",
-   "old": "n < 1 || n > MAX_ZAHL) return;\n    stand[p] = n;",
-   "new": "n < 1) return;\n    stand[p] = n;"
+   "old": "n >= 1 && n <= MAX_ZAHL) stand[p] = n;",
+   "new": "n >= 1) stand[p] = n;"
   },
   {
    "name": "ZF10 Umstellung setzt Zählerstand falsch",

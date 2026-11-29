@@ -49,10 +49,10 @@ function parseBackup(text) {
   if (text.length > BACKUP_MAX_BYTES) return { error: 'Die Datei ist zu groß für eine Sicherung.' };
   let b;
   try { b = JSON.parse(text); } catch (e) { return { error: 'Die Datei ist keine gültige Sicherung (kein lesbares JSON).' }; }
-  if (!b || typeof b !== 'object' || Array.isArray(b) || b.format !== BACKUP_FORMAT) return { error: 'Das ist keine Zugabe-Sicherung.' };
+  if (!isObj(b) || b.format !== BACKUP_FORMAT) return { error: 'Das ist keine Zugabe-Sicherung.' };
   if (!Number.isInteger(b.version) || b.version < 1) return { error: 'Die Sicherung hat keine gültige Versionsnummer.' };
   if (b.version > BACKUP_VERSION) return { error: 'Die Sicherung stammt aus einer neueren Version der App. Bitte die App aktualisieren.' };
-  if (!b.spiele || typeof b.spiele !== 'object' || Array.isArray(b.spiele)) return { error: 'Die Sicherung enthält keine Spielstände.' };
+  if (!isObj(b.spiele)) return { error: 'Die Sicherung enthält keine Spielstände.' };
   if (Object.keys(b.spiele).length > BACKUP_MAX_GAMES) return { error: 'Die Sicherung enthält zu viele Spiele.' };
   return { backup: b };
 }
@@ -82,12 +82,7 @@ function checkImportedCard(game, entry) {
   const notes = migrated.map(m => '„' + m.text + '“ ist jetzt ein Kombi-Feld (Häkchen pro Punkt)' + (m.wasMarked ? '; die frühere einfache Markierung wurde zurückgesetzt.' : '.'));
   // Textfelder, die im Spiel inzwischen Zählfelder sind, ebenso: eine frühere Markierung bleibt als Zählerstand erhalten
   migrateCounters(game, card).forEach(m => notes.push('„' + m.text + '“ ist jetzt ein Zählfeld' + (m.wasMarked ? '; die frühere Markierung gilt als ' + m.wert + ' gezählt.' : '.')));
-  const plain = new Set(), combos = new Map(), counters = new Map();
-  game.felder.forEach(f => {
-    if (isCounterEntry(f)) counters.set(String(f.text).slice(0, MAX_FELD_LEN), f);
-    else if (isComboEntry(f)) combos.set(String(f.text).slice(0, MAX_FELD_LEN), f);
-    else plain.add(String(f).slice(0, MAX_FELD_LEN));
-  });
+  const { plain, combos, counters } = fieldIndex(game);
   const seen = new Set(), missing = [], changed = [], changedZ = [], dups = [];
   card.cells.forEach(c => {
     if (c === null) return;
@@ -122,7 +117,7 @@ function analyzeBackup(backup) {
     return { id: id, titel: titel, status: r.card ? 'ok' : 'fehler', problems: r.problems, notes: r.card ? r.notes : [], card: r.card,
       existing: cur && Array.isArray(cur.cells) ? { markiert: markedCount(cur), felder: fieldCount(cur) } : null };
   });
-  return { games: games, hasSettings: !!backup.settings && typeof backup.settings === 'object' && !Array.isArray(backup.settings),
+  return { games: games, hasSettings: isObj(backup.settings),
     datum: typeof backup.exportiert === 'string' ? formatDate(backup.exportiert.slice(0, 10)) : '' };
 }
 

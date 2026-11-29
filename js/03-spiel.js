@@ -111,9 +111,9 @@ function startGame(id) {
 
 // Datum und Info eines Felds (oder null).
 function detailsOf(card, p) { return (card.details && card.details[p]) || null; }
-// Zählerstand eines Textfelds: 0 = nicht markiert, 1 = einmal (Antippen), mehr = Zähler. Kombi-Felder haben keinen Zähler (0).
 // Ist der Zähler in den Settings eingeschaltet? (Aus = Zählerstände werden nicht angezeigt und nicht verändert.)
 function zaehlerAn() { return appState.settings.zaehler !== false; }
+// Zählerstand eines Textfelds: 0 = nicht markiert, 1 = einmal (Antippen), mehr = Zähler. Kombi-Felder haben keinen Zähler (0).
 function countOf(card, p) {
   if (typeof card.cells[p] !== 'string' || !card.marks.includes(p)) return 0;
   return (card.counts && card.counts[p]) || 1;
@@ -162,6 +162,14 @@ function writeEntry(card, p, n, d, i) {
   if (out.d || out.i || out.m) card.details[p] = out; else delete card.details[p];
 }
 
+// Ergebnis „nichts passiert“ (ungültiger Aufruf oder keine Änderung) - jedes Mal ein frisches Objekt.
+const noChange = () => ({ changed: false, won: false, justWon: false });
+// Spiel und Karte zur id, wenn p eine Position auf der Karte ist; sonst null. Gemeinsamer Anfang aller Änderungen an einem Feld.
+function cardContext(id, p) {
+  const game = gameById(id), card = appState.cards[id];
+  return game && card && Number.isInteger(p) && p >= 0 && p < card.cells.length ? { game: game, card: card } : null;
+}
+
 // Führt eine Änderung an Feld p aus und meldet, ob dadurch gerade ein Gewinn entstanden ist.
 // Wird das Feld dabei weitergezählt (erstmals markiert, Zähler oder Zählerstand höher), trägt die App das heutige Datum in den Eintrag der neuen
 // Zählnummer ein (Einstellung autoDatum), sofern dort noch kein Datum steht.
@@ -179,11 +187,9 @@ function applyChange(game, card, mutate, p) {
 
 // Textfeld an- oder abwählen. Rückgabe: { changed, won, justWon }.
 function toggleMark(id, p) {
-  const game = gameById(id);
-  const card = appState.cards[id];
-  if (!game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || card.cells[p] === null || isSpecialEntry(card.cells[p])) {
-    return { changed: false, won: false, justWon: false };
-  }
+  const ctx = cardContext(id, p);
+  if (!ctx || ctx.card.cells[p] === null || isSpecialEntry(ctx.card.cells[p])) return noChange();
+  const { game, card } = ctx;
   return applyChange(game, card, () => {
     const i = card.marks.indexOf(p);
     if (i >= 0) { card.marks.splice(i, 1); if (card.counts) delete card.counts[p]; } else { card.marks.push(p); card.marks.sort((a, b) => a - b); }
@@ -193,14 +199,13 @@ function toggleMark(id, p) {
 // Einen Punkt eines Kombi-Feldes abhaken (value true/false) oder umschalten (value weglassen).
 // Das Feld selbst zählt als markiert, sobald genug Punkte abgehakt sind (siehe isMarked).
 function toggleCheck(id, p, i, value) {
-  const none = { changed: false, won: false, justWon: false };
-  const game = gameById(id);
-  const card = appState.cards[id];
-  if (!game || !card || !Number.isInteger(p) || !Number.isInteger(i) || !isComboEntry(card.cells[p]) || i < 0 || i >= card.cells[p].p.length) return none;
+  const ctx = cardContext(id, p);
+  if (!ctx || !Number.isInteger(i) || !isComboEntry(ctx.card.cells[p]) || i < 0 || i >= ctx.card.cells[p].p.length) return noChange();
+  const { game, card } = ctx;
   const list = card.checks[p] || [];
   const has = list.includes(i);
   const want = value === undefined ? !has : !!value;
-  if (want === has) return none;
+  if (want === has) return noChange();
   return applyChange(game, card, () => {
     const next = want ? [...list, i].sort((a, b) => a - b) : list.filter(x => x !== i);
     if (next.length) card.checks[p] = next; else delete card.checks[p];
@@ -210,12 +215,11 @@ function toggleCheck(id, p, i, value) {
 // Eigene Einträge (Freitext) eines Kombi-Feldes setzen: values ist die komplette Liste der Eingabefelder.
 // Leere Einträge fallen weg, Texte werden gekürzt, höchstens MAX_EIGENE bleiben.
 function setEigene(id, p, values) {
-  const none = { changed: false, won: false, justWon: false };
-  const game = gameById(id);
-  const card = appState.cards[id];
-  if (!game || !card || !Number.isInteger(p) || !isComboEntry(card.cells[p]) || !card.cells[p].e || !Array.isArray(values)) return none;
+  const ctx = cardContext(id, p);
+  if (!ctx || !isComboEntry(ctx.card.cells[p]) || !ctx.card.cells[p].e || !Array.isArray(values)) return noChange();
+  const { game, card } = ctx;
   const next = values.filter(v => typeof v === 'string').map(v => v.trim().slice(0, MAX_EIGENE_LEN).trim()).filter(Boolean).slice(0, MAX_EIGENE);
-  if (JSON.stringify(next) === JSON.stringify(eigeneList(card, p))) return none;
+  if (JSON.stringify(next) === JSON.stringify(eigeneList(card, p))) return noChange();
   return applyChange(game, card, () => {
     card.eigene = card.eigene || {};
     if (next.length) card.eigene[p] = next; else delete card.eigene[p];
@@ -226,10 +230,10 @@ function setEigene(id, p, values) {
 // { i: 'Text' }; nur die übergebenen Schlüssel ändern sich, leere oder ungültige Werte entfernen den jeweiligen Teil.
 function setDetail(id, p, patch, n) {
   const none = { changed: false };
-  const game = gameById(id);
-  const card = appState.cards[id];
+  const ctx = cardContext(id, p);
   if (n === undefined) n = 1;
-  if (!game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || card.cells[p] === null || !patch || typeof patch !== 'object') return none;
+  if (!ctx || ctx.card.cells[p] === null || !patch || typeof patch !== 'object') return none;
+  const card = ctx.card;
   if (!Number.isInteger(n) || n < 1 || n > entryPages(card, p)) return none;
   const cur = entryOf(card, p, n) || {};
   let d = cur.d, i = cur.i;
@@ -245,11 +249,10 @@ function setDetail(id, p, patch, n) {
 // Auf einem noch nicht markierten Feld markiert das Feld (und trägt ggf. das Datum ein). 0 nimmt die Markierung wieder heraus (das Datum bleibt,
 // wie beim Antippen). Kombi- und Zählfelder haben diesen Zähler nicht.
 function setCount(id, p, n) {
-  const none = { changed: false, won: false, justWon: false };
-  const game = gameById(id);
-  const card = appState.cards[id];
-  if (!zaehlerAn() || !game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || typeof card.cells[p] !== 'string' || !Number.isInteger(n) || n < 0 || n > MAX_COUNT) return none;
-  if (countOf(card, p) === n) return none;
+  const ctx = zaehlerAn() ? cardContext(id, p) : null;
+  if (!ctx || typeof ctx.card.cells[p] !== 'string' || !Number.isInteger(n) || n < 0 || n > MAX_COUNT) return noChange();
+  const { game, card } = ctx;
+  if (countOf(card, p) === n) return noChange();
   return applyChange(game, card, () => {
     if (n === 0) { card.marks = card.marks.filter(x => x !== p); if (card.counts) delete card.counts[p]; return; }
     if (!card.marks.includes(p)) { card.marks.push(p); card.marks.sort((a, b) => a - b); }
@@ -261,11 +264,10 @@ function setCount(id, p, n) {
 // Zählerstand eines Zählfelds setzen (0 bis MAX_ZAHL; 0 = zurück auf nicht gezählt). Das Feld gilt ab dem Schwellwert des Felds als geschafft;
 // beim ersten Erreichen trägt die App das Datum ein (siehe applyChange), nimmt man den Stand wieder unter den Schwellwert, fällt das Feld zurück.
 function setZahl(id, p, n) {
-  const none = { changed: false, won: false, justWon: false };
-  const game = gameById(id);
-  const card = appState.cards[id];
-  if (!game || !card || !Number.isInteger(p) || p < 0 || p >= card.cells.length || !isCounterCell(card.cells[p]) || !Number.isInteger(n) || n < 0 || n > MAX_ZAHL) return none;
-  if (zahlOf(card, p) === n) return none;
+  const ctx = cardContext(id, p);
+  if (!ctx || !isCounterCell(ctx.card.cells[p]) || !Number.isInteger(n) || n < 0 || n > MAX_ZAHL) return noChange();
+  const { game, card } = ctx;
+  if (zahlOf(card, p) === n) return noChange();
   return applyChange(game, card, () => {
     card.stand = card.stand || {};
     if (n > 0) card.stand[p] = n; else delete card.stand[p];

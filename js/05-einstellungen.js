@@ -29,10 +29,10 @@ function setLupeMode(value) {
 
 // ── DATENPRÜFUNG ─────────────────────────────────────────────────────────────
 function renderValidationPanel() {
-  playableGames(); // aktualisiert lastValidationIssues
+  const issues = validationIssues();
   const el = document.getElementById('validationPanel');
-  if (!lastValidationIssues.length) { el.innerHTML = '<div class="val-ok">Keine Auffälligkeiten – alle Spiele sind in Ordnung.</div>'; return; }
-  el.innerHTML = lastValidationIssues.map(i =>
+  if (!issues.length) { el.innerHTML = '<div class="val-ok">Keine Auffälligkeiten – alle Spiele sind in Ordnung.</div>'; return; }
+  el.innerHTML = issues.map(i =>
     `<div class="val-item val-${i.level}"><b>${esc(i.id)}</b>: ${esc(i.text)}</div>`).join('');
 }
 

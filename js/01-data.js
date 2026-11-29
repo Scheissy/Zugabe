@@ -78,6 +78,18 @@ function isComboEntry(f) { return isObj(f) && !isCounterEntry(f); }
 // Kombi- oder Zählfeld (alles, was kein einfacher Text ist).
 function isSpecialEntry(f) { return isObj(f); }
 function feldText(f) { return isObj(f) ? f.text : f; }
+// Die Felder eines Spiels nach Art sortiert, Schlüssel = Text wie auf der Karte (auf MAX_FELD_LEN gekürzt):
+// { plain: Set der Textfelder, combos: Map Text -> Kombi-Feld, counters: Map Text -> Zählfeld }.
+function fieldIndex(game) {
+  const plain = new Set(), combos = new Map(), counters = new Map();
+  game.felder.forEach(f => {
+    const key = String(feldText(f)).slice(0, MAX_FELD_LEN);
+    if (isCounterEntry(f)) counters.set(key, f);
+    else if (isComboEntry(f)) combos.set(key, f);
+    else plain.add(key);
+  });
+  return { plain: plain, combos: combos, counters: counters };
+}
 
 // Prüft ein Zählfeld. Rückgabe: Liste von Fehlertexten (leer = in Ordnung).
 function counterProblems(f) {
@@ -166,7 +178,7 @@ function normalizeGames(list) {
   if (!Array.isArray(list)) return [];
   return list.map(g => {
     if (!g || typeof g !== 'object' || !Array.isArray(g.felder)) return g;
-    const kurz = Object.assign({}, g.kurz && typeof g.kurz === 'object' && !Array.isArray(g.kurz) ? g.kurz : {});
+    const kurz = Object.assign({}, isObj(g.kurz) ? g.kurz : {});
     const ok = x => typeof x === 'string' && x.trim();
     const felder = g.felder.map(f => {
       if (Array.isArray(f) && f.length === 2 && ok(f[0]) && ok(f[1])) { kurz[f[0]] = f[1].trim(); return f[0]; }
@@ -182,12 +194,18 @@ function kurzOf(game, text) {
 }
 
 const allGames = normalizeGames(typeof BINGO_GAMES !== 'undefined' ? BINGO_GAMES : []);
-let lastValidationIssues = [];
-function playableGames() {
-  lastValidationIssues = validateGames(allGames);
-  const broken = new Set(lastValidationIssues.filter(i => i.level === 'fehler').map(i => i.id));
-  return allGames.filter((g, i) => g && !broken.has(typeof g.id === 'string' ? g.id : '#' + (i + 1)));
+// Die Daten ändern sich zur Laufzeit nicht: Prüfung und Auswahl der spielbaren Spiele werden einmal erledigt (beim ersten Zugriff).
+let gameEvaluation = null;
+function evaluateGames() {
+  if (!gameEvaluation) {
+    const issues = validateGames(allGames);
+    const broken = new Set(issues.filter(i => i.level === 'fehler').map(i => i.id));
+    gameEvaluation = { issues: issues, playable: allGames.filter((g, i) => g && !broken.has(typeof g.id === 'string' ? g.id : '#' + (i + 1))) };
+  }
+  return gameEvaluation;
 }
+function playableGames() { return evaluateGames().playable; }
+function validationIssues() { return evaluateGames().issues; }
 function gameById(id) {
   return playableGames().find(g => g.id === id) || null;
 }
