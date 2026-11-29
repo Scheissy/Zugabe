@@ -1,0 +1,126 @@
+{
+ "tests": [
+  "test/test_eigene_spiele.js",
+  "test/test_validation.js",
+  "test/test_lupe.js",
+  "test/test_sicherung.js",
+  "test/test_storage.js",
+  "test/test_ansicht.js"
+ ],
+ "mutations": [
+  {
+   "name": "E1 Teilen-Abbruch löst trotzdem Download aus",
+   "file": "js/09-eigene.js",
+   "old": "if (e && e.name === 'AbortError') return 'abgebrochen';",
+   "new": "if (false) return 'abgebrochen';"
+  },
+  {
+   "name": "E2 Import behält fremde Kennung",
+   "file": "js/09-eigene.js",
+   "old": "  game.id = newCustomId(game.titel);\n  const problems",
+   "new": "  const problems"
+  },
+  {
+   "name": "E3 Eigene Einträge gehen im Import verloren",
+   "file": "js/09-eigene.js",
+   "old": "  if (f.eigene === true) {\n    out.eigene = true;",
+   "new": "  if (false) {\n    out.eigene = true;"
+  },
+  {
+   "name": "E4 Fremdes Dateiformat wird akzeptiert",
+   "file": "js/09-eigene.js",
+   "old": "if (!isObj(b) || b.format !== GAME_FORMAT) return",
+   "new": "if (!isObj(b)) return"
+  },
+  {
+   "name": "E5 Karte bleibt trotz Größenänderung",
+   "file": "js/09-eigene.js",
+   "old": "if (opts && opts.resetCard) delete appState.cards[game.id];",
+   "new": "if (false) delete appState.cards[game.id];"
+  },
+  {
+   "name": "E6 Löschen lässt die Karte stehen",
+   "file": "js/09-eigene.js",
+   "old": "  delete appState.cards[id];\n  if (appState.activeGame",
+   "new": "  if (appState.activeGame"
+  },
+  {
+   "name": "E7 Kurztext zu unbekanntem Feld bleibt",
+   "file": "js/09-eigene.js",
+   "old": "if (v && names.has(k)) kurz[k] = v;",
+   "new": "if (v) kurz[k] = v;"
+  },
+  {
+   "name": "E8 Limit eigener Spielbretter beim Laden fehlt",
+   "file": "js/09-eigene.js",
+   "old": "|| out.length >= MAX_CUSTOM_GAMES) return;",
+   "new": "|| false) return;"
+  },
+  {
+   "name": "E9 Editor schließt ohne Rückfrage",
+   "file": "js/10-editor.js",
+   "old": "if (draftDirty) askConfirm(",
+   "new": "if (false) askConfirm("
+  },
+  {
+   "name": "E10 Freifeld bei gerader Größe wird übernommen",
+   "file": "js/10-editor.js",
+   "old": "freiMitte: draft.freiMitte && draft.groesse % 2 === 1, ziel:",
+   "new": "freiMitte: draft.freiMitte, ziel:"
+  },
+  {
+   "name": "E11 Spielbrett-Datei wird als Sicherung gelesen",
+   "file": "js/08-sicherung.js",
+   "old": "if (peekFormat(text) === GAME_FORMAT)",
+   "new": "if (peekFormat(text) === 'x')"
+  },
+  {
+   "name": "E12 Import-Bestätigung ignoriert Spielbrett",
+   "file": "js/08-sicherung.js",
+   "old": "if (pendingImport.spiel) { runGameImport(); return; }",
+   "new": "if (false) { runGameImport(); return; }"
+  },
+  {
+   "name": "E13 Sicherung legt eigene Spielbretter nicht an",
+   "file": "js/08-sicherung.js",
+   "old": "filter(e => e.status === 'neu').map(e => e.game);\n  if (neu.length)",
+   "new": "filter(e => e.status === 'xx').map(e => e.game);\n  if (neu.length)"
+  },
+  {
+   "name": "E14 Eigene Spielbretter werden nicht geladen",
+   "file": "js/02-storage.js",
+   "old": "setCustomGames(sanitizeCustomList(data.customGames));",
+   "new": "setCustomGames([]);"
+  },
+  {
+   "name": "E15 Eigene Spielbretter werden nicht gespeichert",
+   "file": "js/02-storage.js",
+   "old": "      customGames: customGames\n",
+   "new": "      customGames: []\n"
+  },
+  {
+   "name": "E16 Größe 1 erlaubt",
+   "file": "js/01-data.js",
+   "old": "const MIN_GROESSE = 2;",
+   "new": "const MIN_GROESSE = 1;"
+  },
+  {
+   "name": "E17 Aktionsknöpfe immer wie bei mitgelieferten",
+   "file": "js/04-ansicht.js",
+   "old": "  return g.eigen\n",
+   "new": "  return false\n"
+  },
+  {
+   "name": "E18 Sicherung nur mit Karten exportierbar",
+   "file": "js/08-sicherung.js",
+   "old": "if (!Object.keys(appState.cards).length && !customGames.length)",
+   "new": "if (!Object.keys(appState.cards).length)"
+  },
+  {
+   "name": "E19 Import lässt HTML im Titel stehen",
+   "file": "js/09-eigene.js",
+   "old": "<b>✓ ${esc(r.game.titel)}</b>",
+   "new": "<b>✓ ${r.game.titel}</b>"
+  }
+ ]
+}

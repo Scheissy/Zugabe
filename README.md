@@ -13,7 +13,7 @@ Danach `BINGO_DATA_VERSION` erhöhen und – damit Handys die neue Version siche
 
 ## Große Karten, Kurztexte und Lupe
 
-Kartengrößen: 3×3, 4×4, 5×5, 7×7 und 9×9 (`groesse`). Auf großen Karten passt der ganze Text oft nicht mehr auf ein Feld.
+Kartengrößen: 2×2 bis 12×12 (`groesse`; die mitgelieferten Spiele nutzen 3, 4, 5, 7 und 9, eigene Spielbretter jede Größe dazwischen). Auf großen Karten passt der ganze Text oft nicht mehr auf ein Feld.
 Dafür gibt es zwei Hilfen:
 
 - **Kurztexte:** Ein Feld darf als Paar `[text, kurztext]` stehen, ein Kombi-Feld mit `kurz: '…'`. Auf dem Feld steht dann der
@@ -121,6 +121,25 @@ Beim Import wird **jede Karte einzeln gegen das aktuelle Spiel geprüft**, bevor
 Der Dialog zeigt je Spiel „✓ importierbar“ (mit Hinweis, ob eine vorhandene Karte ersetzt wird) oder „✕“ mit dem Grund. Übernommen werden nur die geprüften
 Karten; Karten anderer Spiele und abgelehnte Karten bleiben unverändert. Die Einstellungen werden nur mit gesetztem Haken übernommen (und ebenfalls geprüft).
 
+### Eigene Spielbretter (entwerfen, teilen, importieren)
+
+Auf der Seite „Spiele“: **＋ Eigenes Spielbrett** öffnet den Editor (`js/10-editor.js`), **Spielbrett importieren** liest eine geteilte Datei.
+Unter jedem Spiel stehen Knöpfe: eigene Spielbretter lassen sich **bearbeiten, teilen und löschen**, mitgelieferte **als Vorlage kopieren**.
+
+- **Editor:** Titel, Beschreibung, Größe (2 bis 12), Ziel (Linie/Vollbild), Freifeld (nur bei ungerader Größe), „Feste Karte“ (dann mit ▲/▼ sortierbar) und die Feldliste.
+  Jede Zeile ist ein Feld; über ⚙ wird sie zum **Kombi-Feld** (Punkte, „geschafft ab“, eigene Einträge) oder **Zählfeld** (Schwelle, Einheit) und bekommt optional einen Kurztext.
+  Viele Felder gehen schnell über das Einfügefeld (eine Zeile = ein Textfeld, `Text | Kurztext`) oder mit der Eingabetaste (neue Zeile darunter).
+  Gespeichert wird erst, wenn die Prüfung (`validateGames`, dieselbe wie für `bingo-data.js`) nichts mehr findet; Fehler stehen im Editor.
+- **Speicherung:** eigene Spiele liegen im Speicherstand (`customGames`), Kennung `eigen-<Titel>-<Zufall>`, höchstens 50, je höchstens 400 Felder. Sie laufen wie die mitgelieferten
+  Spiele (Karten, Zähler, Datum/Info …). Ändert man Größe oder Freifeld, wird die laufende Karte nach Rückfrage gelöscht; bei anderen Änderungen bleibt sie, neue Felder kommen mit „Neue Karte“.
+  „Alles löschen“ entfernt Karten, nicht die Spielbretter.
+- **Teilen:** `zugabe-spiel-<titel>.json` mit `{ format: "zugabe-spiel", version: 1, exportiert, spiel }` – nur das Spielbrett, **keine Kennung und kein Spielstand**.
+  Auf dem Handy öffnet „Teilen“ das Teilen-Menü (Datei), sonst (Desktop, oder wenn das Menü fehlschlägt) wird die Datei heruntergeladen; Schließen des Menüs löst keinen Download aus.
+- **Importieren:** egal ob über „Spielbrett importieren“ oder den Sicherungs-Dateiwähler in den Settings – eine Spielbrett-Datei wird erkannt. Sie wird bereinigt (nur bekannte Eigenschaften, Texte gekürzt,
+  höchstens 1 MB), geprüft und **immer als Kopie mit neuer Kennung** angelegt; eigene Spielbretter und Karten werden nie überschrieben. Texte werden überall als Text angezeigt (nie als HTML).
+- **Sicherung:** enthält zusätzlich `eigeneSpiele` (mit Kennung). Beim Import werden fehlende Spielbretter angelegt (gleiche Kennung schon da: das vorhandene bleibt), danach die Karten geprüft.
+  Ohne dieses Spielbrett würde die Karte abgelehnt (Spiel gibt es nicht). Ältere Sicherungen ohne `eigeneSpiele` lassen sich weiter einlesen.
+
 ### Feste Karten
 
 Mit `fest: true` folgt die Karte der Reihenfolge der Felder im Spiel statt zufällig gemischt zu werden (ein Freifeld in der Mitte bleibt frei;
@@ -190,4 +209,4 @@ Alle Test-Dateien liegen in `test/`. `npm install`, dann `./test/run-tests.sh`. 
 Hauptordner: `index.html`, `bingo-data.js`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png`, `README.md`,
 `package.json`, `gitignore`.
 Ordner `css`: `app.css`. Ordner `js`: alle sechs js-Dateien.
-Ordner `test`: `run-tests.sh`, `test-helpers.js`, `mutation-check.js`, `mutations_spiel.json`, `TESTS.md` und alle `test_*.js`.
+Ordner `test`: `run-tests.sh`, `test-helpers.js`, `mutation-check.js`, `mutations_spiel.json`, `mutations_eigene.json` (für eigene Spielbretter), `TESTS.md` und alle `test_*.js`.

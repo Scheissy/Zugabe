@@ -73,13 +73,22 @@ function renderSpiele() {
     const total = felderBenoetigt(g);
     const done = card ? markedCount(card) : 0;
     const progress = card && appState.settings.showCounter ? `${done}/${total}` : (card ? 'läuft' : 'neu');
-    return `<button type="button" class="game-card${g.id === appState.activeGame ? ' active' : ''}" data-id="${esc(g.id)}" onclick="openGame('${esc(g.id)}')">
+    return `<div class="game-item"><button type="button" class="game-card${g.id === appState.activeGame ? ' active' : ''}" data-id="${esc(g.id)}" onclick="openGame('${esc(g.id)}')">
       <div class="game-card-top"><span class="game-card-title">${esc(g.titel)}</span>${won ? '<span class="game-badge">Bingo</span>' : ''}</div>
       ${g.beschreibung ? `<div class="game-card-desc">${esc(g.beschreibung)}</div>` : ''}
-      <div class="game-card-meta">${g.groesse}×${g.groesse} · ${zielLabel(g)}${g.freiMitte && g.groesse % 2 ? ' · Freifeld' : ''} · ${progress}</div>
+      <div class="game-card-meta">${g.groesse}×${g.groesse} · ${zielLabel(g)}${g.freiMitte && g.groesse % 2 ? ' · Freifeld' : ''}${g.eigen ? ' · eigenes Spielbrett' : ''} · ${progress}</div>
       ${card ? `<div class="game-bar"><div class="game-bar-fill" style="width:${Math.round(done / total * 100)}%"></div></div>` : ''}
-    </button>`;
+    </button>${gameActionsHtml(g)}</div>`;
   }).join('');
+}
+// Knöpfe unter einem Spiel: eigene Spielbretter bearbeiten, teilen, löschen; mitgelieferte als Vorlage kopieren (js/10-editor.js, js/09-eigene.js).
+function gameActionsHtml(g) {
+  const id = esc(g.id);
+  return g.eigen
+    ? `<div class="game-actions"><button type="button" class="prog-quick-btn" data-act="edit" onclick="openEditor('${id}')">Bearbeiten</button>`
+      + `<button type="button" class="prog-quick-btn" data-act="share" onclick="shareGame('${id}')">Teilen</button>`
+      + `<button type="button" class="prog-quick-btn" data-act="delete" onclick="askDeleteCustom('${id}')">Löschen</button></div>`
+    : `<div class="game-actions"><button type="button" class="prog-quick-btn" data-act="copy" onclick="openEditorCopy('${id}')">Als Vorlage kopieren</button></div>`;
 }
 function openGame(id) {
   if (!startGame(id)) return;

@@ -3,7 +3,10 @@
 (window.BINGO_PARTS = window.BINGO_PARTS || []).push('01-data');
 
 const LS_KEY = 'zugabe-v1';
-const GROESSEN = [3, 4, 5, 7, 9];
+// Kartengrößen: 2×2 bis 12×12 (die mitgelieferten Spiele nutzen 3, 4, 5, 7 und 9; eigene Spielbretter dürfen jede Größe dazwischen).
+const MIN_GROESSE = 2;
+const MAX_GROESSE = 12;
+const GROESSEN = Array.from({ length: MAX_GROESSE - MIN_GROESSE + 1 }, (_, i) => MIN_GROESSE + i);
 const MAX_KURZ = 20;          // empfohlene Höchstlänge eines Kurztextes auf dem Feld
 const ZIELE = ['linie', 'vollbild'];
 const MAX_FELD_LEN = 80;
@@ -142,7 +145,7 @@ function validateGames(list) {
     else if (seen.has(g.id)) add(id, 'fehler', 'id kommt mehrfach vor');
     else seen.add(g.id);
     if (typeof g.titel !== 'string' || !g.titel.trim()) add(id, 'fehler', 'titel fehlt');
-    if (!GROESSEN.includes(g.groesse)) add(id, 'fehler', 'groesse muss 3, 4, 5, 7 oder 9 sein');
+    if (!GROESSEN.includes(g.groesse)) add(id, 'fehler', 'groesse muss eine ganze Zahl von ' + MIN_GROESSE + ' bis ' + MAX_GROESSE + ' sein');
     if (!ZIELE.includes(g.ziel)) add(id, 'fehler', "ziel muss 'linie' oder 'vollbild' sein");
     if (g.fest !== undefined && typeof g.fest !== 'boolean') add(id, 'fehler', 'fest muss true oder false sein');
     if (!Array.isArray(g.felder) || g.felder.some(f => !(typeof f === 'string' ? f.trim() : isSpecialEntry(f)))) {
@@ -190,9 +193,18 @@ function kurzOf(game, text) {
   return typeof k === 'string' ? k : '';
 }
 
-const allGames = normalizeGames(typeof BINGO_GAMES !== 'undefined' ? BINGO_GAMES : []);
-// Die Daten ändern sich zur Laufzeit nicht: Prüfung und Auswahl der spielbaren Spiele werden einmal erledigt (beim ersten Zugriff).
+// Mitgelieferte Spiele (bingo-data.js) ändern sich zur Laufzeit nicht. Dazu kommen die eigenen Spielbretter der Person
+// (customGames, siehe js/09-eigene.js): setCustomGames() setzt sie und baut allGames neu auf.
+const builtinGames = normalizeGames(typeof BINGO_GAMES !== 'undefined' ? BINGO_GAMES : []);
+let customGames = [];
+let allGames = builtinGames.slice();
+// Prüfung und Auswahl der spielbaren Spiele werden beim ersten Zugriff erledigt und bis zur nächsten Änderung der eigenen Spiele gemerkt.
 let gameEvaluation = null;
+function setCustomGames(list) {
+  customGames = Array.isArray(list) ? list : [];
+  allGames = builtinGames.concat(normalizeGames(customGames));
+  gameEvaluation = null;
+}
 function evaluateGames() {
   if (!gameEvaluation) {
     const issues = validateGames(allGames);

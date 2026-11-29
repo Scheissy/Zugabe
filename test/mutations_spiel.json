@@ -18,7 +18,8 @@
   "test/test_zaehlfeld.js",
   "test/test_details_spezial.js",
   "test/test_details_geschafft.js",
-  "test/test_eintraege.js"
+  "test/test_eintraege.js",
+  "test/test_eigene_spiele.js"
  ],
  "mutations": [
   {
@@ -226,10 +227,10 @@
    "new": "return Object.keys(game.kurz || {}).length > 0;"
   },
   {
-   "name": "L5 Kartengröße 6 erlaubt",
+   "name": "L5 Kartengröße 13 erlaubt",
    "file": "js/01-data.js",
-   "old": "const GROESSEN = [3, 4, 5, 7, 9];",
-   "new": "const GROESSEN = [3, 4, 5, 6, 7, 9];"
+   "old": "const MAX_GROESSE = 12;",
+   "new": "const MAX_GROESSE = 13;"
   },
   {
    "name": "L6 Einstellung 'Kurztexte' wirkungslos",
@@ -534,7 +535,7 @@
   {
    "name": "B16 Importieren trotz 0 gültiger Karten möglich",
    "file": "js/08-sicherung.js",
-   "old": "yes.disabled = ok === 0;",
+   "old": "yes.disabled = ok === 0 && nNew === 0;",
    "new": "yes.disabled = false;"
   },
   {

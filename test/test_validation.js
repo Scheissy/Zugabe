@@ -13,7 +13,7 @@ const { loadApp, createChecker } = require('./test-helpers');
   t.check('id fehlt -> Fehler.', lvl(ok({ id: undefined }), 'id').length === 1);
   t.check('Doppelte id -> Fehler beim zweiten Spiel.', w.validateGames([ok(), ok()]).some(i => i.text.includes('mehrfach')));
   t.check('titel leer -> Fehler.', lvl(ok({ titel: '  ' }), 'titel').length === 1);
-  t.check('groesse 6 -> Fehler; 3/4/5 -> in Ordnung.', lvl(ok({ groesse: 6 }), 'groesse').length === 1 && [3, 4, 5].every(n => lvl(ok({ groesse: n, felder: felder(30) }), 'groesse').length === 0));
+  t.check('groesse 1 und 13 -> Fehler; 2 bis 12 -> in Ordnung.', [1, 13].every(n => lvl(ok({ groesse: n }), 'groesse').length === 1) && [2, 3, 4, 5, 6, 12].every(n => lvl(ok({ groesse: n, felder: felder(150) }), 'groesse').length === 0));
   t.check("ziel 'diagonale' -> Fehler.", lvl(ok({ ziel: 'diagonale' }), 'ziel').length === 1);
   t.check('felder keine Liste -> Fehler.', lvl(ok({ felder: 'abc' }), 'felder').length === 1);
   t.check('Leeres Feld in der Liste -> Fehler.', lvl(ok({ felder: [...felder(8), ' '] }), 'felder').length === 1);

@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = { confirmNewCard: true, showCounter: true, useKurz: tru
 //                    counts: { Position: Anzahl 2..99 } (nur markierte Textfelder; 1 = Normalfall, nicht gespeichert),
 //                    stand: { Position: Zählerstand 1..MAX_ZAHL } (nur Zählfelder { t, ab, z: true, u }; 0 = nicht gespeichert) }
 // Die Feldtexte werden mitgespeichert: eine laufende Karte bleibt auch dann gleich, wenn bingo-data.js geändert wird.
+// Neben cards/settings steht im Speicher customGames: die eigenen Spielbretter (Format wie in bingo-data.js, siehe js/09-eigene.js).
 let appState = { cards: {}, settings: { ...DEFAULT_SETTINGS }, activeGame: '' };
 
 // Bereinigt eine gespeicherte Zelle: Text, Kombi-Feld { t, p, ab }, Zählfeld oder null (Freifeld); die Arten stehen in FIELD_TYPES.
@@ -177,7 +178,8 @@ function migrateCounters(game, card) {
 function saveToStorage() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({
-      cards: appState.cards, settings: appState.settings, activeGame: appState.activeGame, dataVersion: BINGO_DATA_VERSION
+      cards: appState.cards, settings: appState.settings, activeGame: appState.activeGame, dataVersion: BINGO_DATA_VERSION,
+      customGames: customGames
     }));
     const el = document.getElementById('saveIndicator');
     el.textContent = '✓ gespeichert';
@@ -191,6 +193,8 @@ function loadFromStorage() {
     if (!raw) return;
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object') return;
+    // Eigene Spielbretter zuerst: Karten und aktives Spiel werden gegen die Spiele (auch die eigenen) geprüft.
+    setCustomGames(sanitizeCustomList(data.customGames));
     const games = playableGames();
     const cards = {};
     Object.keys(data.cards && typeof data.cards === 'object' ? data.cards : {}).forEach(id => {

@@ -2,7 +2,8 @@
 // Teil der App: klassisches Skript im gemeinsamen globalen Bereich (Ladereihenfolge siehe index.html).
 (window.BINGO_PARTS = window.BINGO_PARTS || []).push('08-sicherung');
 
-// Die Sicherung ist eine JSON-Datei: { format, version, exportiert, daten, settings, spiele: { <id>: { titel, groesse, karte } } }.
+// Die Sicherung ist eine JSON-Datei: { format, version, exportiert, daten, settings, spiele: { <id>: { titel, groesse, karte } }, eigeneSpiele: [ … ] }.
+// eigeneSpiele (optional) sind die eigenen Spielbretter mit Kennung (js/09-eigene.js): fehlen sie auf dem Gerät, werden sie beim Import angelegt.
 // Beim Import wird jede Karte einzeln gegen das aktuelle Spiel geprüft (siehe checkImportedCard), erst danach wird etwas übernommen.
 const BACKUP_FORMAT = 'zugabe-sicherung';
 const BACKUP_VERSION = 1;
@@ -21,7 +22,9 @@ function buildBackup() {
       karte: card
     };
   });
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportiert: new Date().toISOString(), daten: { version: BINGO_DATA_VERSION }, settings: Object.assign({}, appState.settings), spiele: spiele };
+  const backup = { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportiert: new Date().toISOString(), daten: { version: BINGO_DATA_VERSION }, settings: Object.assign({}, appState.settings), spiele: spiele };
+  if (customGames.length) backup.eigeneSpiele = customGamesForBackup();
+  return backup;
 }
 function downloadText(name, text) {
   if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return false;
@@ -36,7 +39,7 @@ function downloadText(name, text) {
   return true;
 }
 function exportBackup() {
-  if (!Object.keys(appState.cards).length) { showToast('Es gibt noch keine Spielstände zum Sichern.'); return false; }
+  if (!Object.keys(appState.cards).length && !customGames.length) { showToast('Es gibt noch keine Spielstände zum Sichern.'); return false; }
   const ok = downloadText('zugabe-sicherung-' + todayStr() + '.json', JSON.stringify(buildBackup(), null, 1));
   showToast(ok ? 'Sicherung gespeichert' : 'Export wird in diesem Browser nicht unterstützt');
   return ok;
@@ -103,9 +106,13 @@ function checkImportedCard(game, entry) {
 
 // Prüft die ganze Sicherung. Jedes Spiel einzeln: status 'ok' (importierbar) oder 'fehler' (mit Gründen).
 function analyzeBackup(backup) {
+  // Eigene Spielbretter aus der Sicherung, die es hier noch nicht gibt, zählen für die Prüfung der Karten schon mit.
+  const eigene = analyzeCustomGames(backup);
+  const incoming = {};
+  eigene.forEach(e => { if (e.status === 'neu') incoming[e.id] = e.game; });
   const games = Object.keys(backup.spiele).map(id => {
     const entry = backup.spiele[id];
-    const game = /^[a-z0-9-]+$/.test(id) ? gameById(id) : null;
+    const game = /^[a-z0-9-]+$/.test(id) ? (gameById(id) || Object.prototype.hasOwnProperty.call(incoming, id) && incoming[id] || null) : null;
     const titel = game ? game.titel : String(entry && typeof entry.titel === 'string' ? entry.titel : id).slice(0, 60);
     if (!game) return { id: id, titel: titel, status: 'fehler', problems: ['Dieses Spiel gibt es in der App nicht (mehr) oder es ist fehlerhaft.'], notes: [], card: null, existing: null };
     const r = checkImportedCard(game, entry);
@@ -113,13 +120,15 @@ function analyzeBackup(backup) {
     return { id: id, titel: titel, status: r.card ? 'ok' : 'fehler', problems: r.problems, notes: r.card ? r.notes : [], card: r.card,
       existing: cur && Array.isArray(cur.cells) ? { markiert: markedCount(cur), felder: fieldCount(cur) } : null };
   });
-  return { games: games, hasSettings: isObj(backup.settings),
+  return { games: games, eigene: eigene, hasSettings: isObj(backup.settings),
     datum: typeof backup.exportiert === 'string' ? formatDate(backup.exportiert.slice(0, 10)) : '' };
 }
 
 // Übernimmt alle als 'ok' geprüften Karten (ersetzt die aktuelle Karte des jeweiligen Spiels); alles andere bleibt unangetastet.
 function applyBackup(analysis, backup, opts) {
   let n = 0;
+  const neu = (analysis.eigene || []).filter(e => e.status === 'neu').map(e => e.game);
+  if (neu.length) setCustomGames(customGames.concat(neu));      // zuerst die Spielbretter, dann ihre Karten
   analysis.games.forEach(g => { if (g.status === 'ok') { appState.cards[g.id] = g.card; n++; } });
   if (opts && opts.settings && analysis.hasSettings) appState.settings = sanitizeSettings(backup.settings);
   saveToStorage();
@@ -137,8 +146,9 @@ function readFileText(file) {
     r.readAsText(file);
   });
 }
-function showImportError(msg) {
+function showImportError(msg, title) {
   pendingImport = null;
+  document.getElementById('importTitle').textContent = title || 'Sicherung importieren';
   document.getElementById('importBody').innerHTML = `<div class="imp-error" role="alert">${esc(msg)}</div>`;
   document.getElementById('importYes').style.display = 'none';
   openModal('importModal');
@@ -150,6 +160,7 @@ async function onImportFile(input) {
   if (file.size > BACKUP_MAX_BYTES) { showImportError('Die Datei ist zu groß für eine Sicherung.'); return; }
   let text;
   try { text = await readFileText(file); } catch (e) { showImportError('Die Datei konnte nicht gelesen werden.'); return; }
+  if (peekFormat(text) === GAME_FORMAT) { showGameImport(text); return; }     // ein geteiltes Spielbrett statt einer Sicherung
   const parsed = parseBackup(text);
   if (parsed.error) { showImportError(parsed.error); return; }
   pendingImport = { backup: parsed.backup, analysis: analyzeBackup(parsed.backup) };
@@ -157,7 +168,12 @@ async function onImportFile(input) {
 }
 function renderImportDialog() {
   const { analysis } = pendingImport;
+  document.getElementById('importTitle').textContent = 'Sicherung importieren';
   const ok = analysis.games.filter(g => g.status === 'ok').length;
+  const nNew = analysis.eigene.filter(e => e.status === 'neu').length;
+  const customRows = analysis.eigene.filter(e => e.status !== 'vorhanden').map(e => e.status === 'neu'
+    ? `<div class="imp-row imp-ok"><b>✓ Eigenes Spielbrett „${esc(e.titel)}“</b><small>wird neu angelegt</small></div>`
+    : `<div class="imp-row imp-bad"><b>✕ Eigenes Spielbrett „${esc(e.titel)}“</b>${e.problems.map(p => `<small>${esc(p)}</small>`).join('')}<small>Wird nicht importiert.</small></div>`).join('');
   const rows = analysis.games.map(g => {
     if (g.status === 'ok') {
       const note = g.existing ? `ersetzt die aktuelle Karte (${g.existing.markiert} von ${g.existing.felder} Feldern erledigt)` : 'legt die Karte neu an';
@@ -166,25 +182,28 @@ function renderImportDialog() {
     return `<div class="imp-row imp-bad"><b>✕ ${esc(g.titel)}</b>${g.problems.map(p => `<small>${esc(p)}</small>`).join('')}<small>Wird nicht importiert.</small></div>`;
   }).join('');
   document.getElementById('importBody').innerHTML =
-    `<div class="imp-head">${analysis.datum ? 'Sicherung vom ' + esc(analysis.datum) + ' · ' : ''}${analysis.games.length} ${analysis.games.length === 1 ? 'Spiel' : 'Spiele'}, davon ${ok} importierbar</div>` + (rows || '<div class="imp-row imp-bad"><small>Die Sicherung enthält keine Spielstände.</small></div>')
+    `<div class="imp-head">${analysis.datum ? 'Sicherung vom ' + esc(analysis.datum) + ' · ' : ''}${analysis.games.length} ${analysis.games.length === 1 ? 'Spiel' : 'Spiele'}, davon ${ok} importierbar</div>` + ((rows + customRows) || '<div class="imp-row imp-bad"><small>Die Sicherung enthält keine Spielstände.</small></div>')
     + (analysis.hasSettings ? '<label class="imp-settings"><input type="checkbox" id="importSettings"> Einstellungen ebenfalls übernehmen</label>' : '');
   const yes = document.getElementById('importYes');
   yes.style.display = '';
-  yes.disabled = ok === 0;
-  yes.textContent = ok === 1 ? '1 Spielstand importieren' : ok + ' Spielstände importieren';
+  yes.disabled = ok === 0 && nNew === 0;
+  yes.textContent = ok === 0 && nNew > 0 ? (nNew === 1 ? '1 Spielbrett importieren' : nNew + ' Spielbretter importieren')
+    : ok === 1 ? '1 Spielstand importieren' : ok + ' Spielstände importieren';
   openModal('importModal');
 }
 function runImport() {
   if (!pendingImport) return;
+  if (pendingImport.spiel) { runGameImport(); return; }      // geteiltes Spielbrett (js/09-eigene.js)
   const backup = pendingImport.backup;
   const analysis = analyzeBackup(backup);      // frisch prüfen: der Stand der App kann sich seit dem Öffnen des Dialogs geändert haben
   const box = document.getElementById('importSettings');
   const n = applyBackup(analysis, backup, { settings: !!(box && box.checked) });
+  const nNew = analysis.eigene.filter(e => e.status === 'neu').length;
   pendingImport = null;
   closeModal('importModal');
   lupePos = -1;
   applySettingsUI();
   renderSpiele();
   renderBoard();
-  showToast(n === 1 ? '1 Spielstand importiert' : n + ' Spielstände importiert');
+  showToast((n === 1 ? '1 Spielstand importiert' : n + ' Spielstände importiert') + (nNew ? ' und ' + (nNew === 1 ? '1 Spielbrett' : nNew + ' Spielbretter') : ''));
 }

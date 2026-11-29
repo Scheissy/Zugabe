@@ -23,6 +23,21 @@
 <span id="saveIndicator" class="save-indicator"></span>
 </div>
 
+<!-- EIGENES SPIELBRETT: EDITOR (vor den anderen Dialogen, damit deren Rückfragen darüber erscheinen; Tipp daneben schließt nicht) -->
+<div class="modal-backdrop" id="editorModal">
+<div class="modal modal-tall">
+<div class="modal-header">
+<div class="modal-title" id="editorTitle">Neues Spielbrett</div>
+<button class="modal-close" onclick="closeEditor()" aria-label="Schließen">✕</button>
+</div>
+<div class="modal-body" id="editorBody"></div>
+<div class="modal-footer">
+<button class="form-btn form-btn-cancel" onclick="closeEditor()">Abbrechen</button>
+<button class="form-btn form-btn-save" id="editorSave" onclick="saveEditor()">Speichern</button>
+</div>
+</div>
+</div>
+
 <!-- BESTÄTIGUNGS-MODAL (neue Karte, Felder zurücksetzen, alles zurücksetzen) -->
 <div class="modal-backdrop" id="confirmModal" onclick="modalBackdropClick(event)">
 <div class="modal">
@@ -42,7 +57,7 @@
 <div class="modal-backdrop" id="importModal" onclick="modalBackdropClick(event)">
 <div class="modal">
 <div class="modal-header">
-<div class="modal-title">Sicherung importieren</div>
+<div class="modal-title" id="importTitle">Sicherung importieren</div>
 <button class="modal-close" onclick="closeModal('importModal')" aria-label="Schließen">✕</button>
 </div>
 <div class="modal-body" id="importBody"></div>
@@ -165,6 +180,10 @@
 
 <!-- SPIELE -->
 <div id="view-spiele" class="view">
+<div class="game-tools">
+<button type="button" class="prog-quick-btn" id="btnNewGame" onclick="openEditor('')">＋ Eigenes Spielbrett</button>
+<button type="button" class="prog-quick-btn" id="btnImportGame" onclick="chooseImportFile()">Spielbrett importieren</button>
+</div>
 <div class="game-list" id="gameList"></div>
 </div>
 
@@ -295,7 +314,7 @@ Karten und Markierungen werden automatisch auf diesem Gerät gespeichert und ble
 </div>
 <div class="info-box" style="margin-top:0">
 <b>Datenquelle</b><br>
-Alle Spiele und Felder stehen in bingo-data.js und werden zentral gepflegt – es gibt keinen Import in der App.
+Die mitgelieferten Spiele stehen in bingo-data.js und werden zentral gepflegt. Eigene Spielbretter entwirfst, teilst und importierst du auf der Seite „Spiele“; sie liegen auf diesem Gerät und stecken in der Sicherung.
 </div>
 </div>
 </div>
@@ -318,6 +337,8 @@ Alle Spiele und Felder stehen in bingo-data.js und werden zentral gepflegt – e
 <script src="js/06-passung.js"></script>
 <script src="js/07-details.js"></script>
 <script src="js/08-sicherung.js"></script>
+<script src="js/09-eigene.js"></script>
+<script src="js/10-editor.js"></script>
 <script src="js/99-main.js"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ const PAIRS = `[['Langer Text eins','Eins'],['Langer Text zwei','Zwei'],'drei','
   const ok = over => ({ id: 'x', titel: 'X', groesse: 3, freiMitte: false, ziel: 'linie', felder: felder(9), ...over });
 
   // ───────── 1) Größen 7 und 9 ─────────
-  t.check('Kartengrößen 7 und 9 sind gültig; 6, 8 und 10 nicht.', [7, 9].every(n => !w.validateGames([ok({ groesse: n, felder: felder(81) })]).some(i => i.text.includes('groesse'))) && [6, 8, 10].every(n => w.validateGames([ok({ groesse: n, felder: felder(100) })]).some(i => i.text.includes('groesse'))));
+  t.check('Kartengrößen 7 und 9 sind gültig (wie jede Größe von 2 bis 12); 1, 13 und 7.5 nicht.', [7, 9].every(n => !w.validateGames([ok({ groesse: n, felder: felder(81) })]).some(i => i.text.includes('groesse'))) && [1, 13, 7.5].every(n => w.validateGames([ok({ groesse: n, felder: felder(200) })]).some(i => i.text.includes('groesse'))));
   t.check('Freifeld: 7×7 in der Mitte (Position 24, 48 Felder nötig), 9×9 (Position 40, 80 Felder nötig).', JSON.stringify(w.freePositions({ groesse: 7, freiMitte: true })) === '[24]' && w.felderBenoetigt({ groesse: 7, freiMitte: true }) === 48 && JSON.stringify(w.freePositions({ groesse: 9, freiMitte: true })) === '[40]' && w.felderBenoetigt({ groesse: 9, freiMitte: true }) === 80);
   t.check('Linien: 7×7 hat 16, 9×9 hat 20 (Reihen, Spalten, 2 Diagonalen).', w.linesFor(7).length === 16 && w.linesFor(9).length === 20 && w.linesFor(9).every(l => l.length === 9));
   const c7 = w.createCard(g('festivalwoche'), 5), c9 = w.createCard(g('testkarte9'), 5);
