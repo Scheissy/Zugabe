@@ -886,10 +886,10 @@
    "new": "return { n: n, keep: true };"
   },
   {
-   "name": "ZF18 Plus bleibt bei 999 aktiv",
+   "name": "ZF18 Plus bleibt bei 999 aktiv (beide Dialoge)",
    "file": "js/04-ansicht.js",
-   "old": "document.getElementById('zahlPlus').disabled = k >= MAX_ZAHL;",
-   "new": "document.getElementById('zahlPlus').disabled = false;"
+   "old": "$('Plus').disabled = k >= MAX_ZAHL;",
+   "new": "$('Plus').disabled = false;"
   },
   {
    "name": "ZF19 Zurücksetzen setzt auf 1",
@@ -928,34 +928,22 @@
    "new": "$('detailSpecial').style.display = '';"
   },
   {
-   "name": "ZS6 Zählerstand im Dialog ändert die Karte nicht",
-   "file": "js/07-details.js",
-   "old": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderDetailSpecial(keepInput);",
-   "new": "    if (r.justWon) showToast('Bingo!');\n  }\n  renderDetailSpecial(keepInput);"
-  },
-  {
-   "name": "ZS7 Datum nach Erreichen des Schwellwerts erscheint nicht im Dialog",
-   "file": "js/07-details.js",
-   "old": "    syncDetailEntry(pagesBefore);\n    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderDetailSpecial(keepInput);",
-   "new": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderDetailSpecial(keepInput);"
-  },
-  {
    "name": "ZS8 Bearbeiten-Knopf lässt den Dialog offen",
    "file": "js/07-details.js",
    "old": "  const p = detailPos;\n  closeModal('detailModal');\n  openCombo(p);",
    "new": "  const p = detailPos;\n  openCombo(p);"
   },
   {
-   "name": "ZS9 Plus im Dialog bleibt bei 999 aktiv",
+   "name": "ZS9 Dialog „Datum & Info“ zeigt den Zählerstand nicht",
    "file": "js/07-details.js",
-   "old": "$('detailZahlPlus').disabled = k >= MAX_ZAHL;",
-   "new": "$('detailZahlPlus').disabled = false;"
+   "old": "fillZahlControls('detailZahl', c, zahlOf(card, detailPos), keepInput);",
+   "new": "fillZahlControls('detailZahl', c, 0, keepInput);"
   },
   {
-   "name": "ZS10 Eingetippte Zahl wird im Dialog nicht ausgewertet",
-   "file": "js/07-details.js",
-   "old": "if (z && card && isCounterCell(card.cells[detailPos])) applyDetailZahl(z.n, z.keep);",
-   "new": "if (false) applyDetailZahl(z.n, z.keep);"
+   "name": "ZS10 Eingetippte Zahl wird nicht ausgewertet (beide Dialoge)",
+   "file": "js/04-ansicht.js",
+   "old": "if (z && card) apply(z.n, z.keep);",
+   "new": "if (false) apply(z.n, z.keep);"
   },
   {
    "name": "ZS11 Duplikate eigener Einträge werden im Überblick gezeigt",
@@ -1124,6 +1112,30 @@
    "file": "js/04-ansicht.js",
    "old": "const det = latestEntry(card, lupePos), pages",
    "new": "const det = entryOf(card, lupePos, 1), pages"
+  },
+  {
+   "name": "ZD1 Zählerstand ändert die Karte nicht sichtbar",
+   "file": "js/04-ansicht.js",
+   "old": "    if (before) before();\n    renderBoard();",
+   "new": "    if (before) before();"
+  },
+  {
+   "name": "ZD2 Zählerstand ohne Bingo-Hinweis",
+   "file": "js/04-ansicht.js",
+   "old": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  return r;",
+   "new": "    renderBoard();\n  }\n  return r;"
+  },
+  {
+   "name": "ZD3 Dialog „Datum & Info“ springt beim Zählen nicht auf den neuen Eintrag",
+   "file": "js/07-details.js",
+   "old": "changeZahl(detailPos, n, () => syncDetailEntry(pagesBefore));",
+   "new": "changeZahl(detailPos, n);"
+  },
+  {
+   "name": "ZD5 Eingabefeld wird beim Tippen neu geschrieben",
+   "file": "js/04-ansicht.js",
+   "old": "if (!keepInput) $('Input').value = String(k);",
+   "new": "$('Input').value = String(k);"
   }
  ]
 }

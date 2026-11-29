@@ -83,11 +83,7 @@ function renderDetailSpecial(keepInput) {
   $('detailPoints').style.display = combo ? '' : 'none';
   $('detailSpecialEdit').style.display = combo ? '' : 'none';
   if (counter) {
-    const k = zahlOf(card, detailPos);
-    if (!keepInput) $('detailZahlInput').value = String(k);
-    $('detailZahlUnit').textContent = c.u || '';
-    $('detailZahlMinus').disabled = k <= 0;
-    $('detailZahlPlus').disabled = k >= MAX_ZAHL;
+    fillZahlControls('detailZahl', c, zahlOf(card, detailPos), keepInput);
     return;
   }
   const checked = card.checks[detailPos] || [];
@@ -97,23 +93,11 @@ function renderDetailSpecial(keepInput) {
 }
 function applyDetailZahl(n, keepInput) {
   const pagesBefore = entryPages(appState.cards[appState.activeGame], detailPos);
-  const r = setZahl(appState.activeGame, detailPos, n);
-  if (r.changed) {
-    syncDetailEntry(pagesBefore);
-    renderBoard();
-    if (r.justWon) showToast('Bingo!');
-  }
+  changeZahl(detailPos, n, () => syncDetailEntry(pagesBefore));
   renderDetailSpecial(keepInput);
 }
-function detailZahlStep(dir) {
-  const card = appState.cards[appState.activeGame];
-  if (card && isCounterCell(card.cells[detailPos])) applyDetailZahl(zahlOf(card, detailPos) + dir, false);
-}
-function onDetailZahlInput(v) {
-  const z = parseZahlEingabe(v);
-  const card = appState.cards[appState.activeGame];
-  if (z && card && isCounterCell(card.cells[detailPos])) applyDetailZahl(z.n, z.keep);
-}
+function detailZahlStep(dir) { stepZahl(detailPos, dir, applyDetailZahl); }
+function onDetailZahlInput(v) { typeZahl(detailPos, v, applyDetailZahl); }
 // Vom Überblick zur Checkliste des Kombi-Felds wechseln.
 function detailEditSpecial() {
   const p = detailPos;

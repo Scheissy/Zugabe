@@ -297,6 +297,8 @@ function onOwnChange() {
 }
 
 // ── ZÄHLFELDER: Zählerstand im Dialog ────────────────────────────────────────
+// Die Bedienung (−, Zahleneingabe, ＋, Einheit) gibt es in zwei Dialogen: „Zählerstand“ (Elemente zahl…) und „Datum & Info“ (detailZahl…, js/07-details.js).
+// Beide nutzen dieselben Helfer (fillZahlControls, changeZahl, stepZahl, typeZahl); jeder Dialog ergänzt nur seine eigene Anzeige.
 let zahlPos = -1;
 function currentZahl() {
   const card = appState.cards[appState.activeGame];
@@ -331,32 +333,47 @@ function renderZahlDialog(keepInput) {
   if (!cur) return;
   const { card, c } = cur;
   const k = zahlOf(card, zahlPos), done = k >= c.ab;
-  if (!keepInput) document.getElementById('zahlInput').value = String(k);
-  document.getElementById('zahlUnit').textContent = c.u || '';
+  fillZahlControls('zahl', c, k, keepInput);
   const el = document.getElementById('zahlProgress');
   el.textContent = zahlStatusText(c, k);
   el.classList.toggle('done', done);
-  document.getElementById('zahlMinus').disabled = k <= 0;
-  document.getElementById('zahlPlus').disabled = k >= MAX_ZAHL;
   document.getElementById('zahlReset').disabled = k === 0;
 }
-function applyZahl(n, keepInput) {
-  const r = setZahl(appState.activeGame, zahlPos, n);
+// Stellt − (<prefix>Minus), Zahleneingabe (<prefix>Input), ＋ (<prefix>Plus) und Einheit (<prefix>Unit) auf den Zählerstand k des Zählfelds c ein.
+// keepInput = true: das Eingabefeld nicht neu schreiben.
+function fillZahlControls(prefix, c, k, keepInput) {
+  const $ = id => document.getElementById(prefix + id);
+  if (!keepInput) $('Input').value = String(k);
+  $('Unit').textContent = c.u || '';
+  $('Minus').disabled = k <= 0;
+  $('Plus').disabled = k >= MAX_ZAHL;
+}
+// Zählerstand von Feld p auf n setzen. Bei einer Änderung: before() (Nachbehandlung des Dialogs), Karte neu zeichnen, Toast bei Bingo.
+function changeZahl(p, n, before) {
+  const r = setZahl(appState.activeGame, p, n);
   if (r.changed) {
+    if (before) before();
     renderBoard();
     if (r.justWon) showToast('Bingo!');
   }
-  renderZahlDialog(keepInput);
+  return r;
 }
-function zahlStep(dir) {
-  const cur = currentZahl();
-  if (cur) applyZahl(zahlOf(cur.card, zahlPos) + dir, false);
+// Zählerstand von Feld p um dir (+1/−1) ändern bzw. eine eingetippte Zahl übernehmen; apply(n, keepInput) ist die Übernahme des jeweiligen Dialogs.
+function stepZahl(p, dir, apply) {
+  const card = appState.cards[appState.activeGame];
+  if (card) apply(zahlOf(card, p) + dir, false);   // ein Nicht-Zählfeld weist setZahl ab
 }
 // Zahl direkt eintippen (z. B. 15): sofort speichern; Leeres oder Ungültiges ändert nichts, beim Verlassen des Felds zeigt es wieder den gespeicherten Stand.
-function onZahlInput(v) {
-  const z = parseZahlEingabe(v);
-  if (z) applyZahl(z.n, z.keep);
+function typeZahl(p, v, apply) {
+  const z = parseZahlEingabe(v), card = appState.cards[appState.activeGame];
+  if (z && card) apply(z.n, z.keep);   // ein Nicht-Zählfeld weist setZahl ab
 }
+function applyZahl(n, keepInput) {
+  changeZahl(zahlPos, n);
+  renderZahlDialog(keepInput);
+}
+function zahlStep(dir) { stepZahl(zahlPos, dir, applyZahl); }
+function onZahlInput(v) { typeZahl(zahlPos, v, applyZahl); }
 function zahlReset() { applyZahl(0, false); }
 
 function hasMarks() {

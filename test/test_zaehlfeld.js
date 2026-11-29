@@ -167,6 +167,8 @@ const TAGE = 6, LOC = 7, KOMBI = 8;   // Positionen auf der festen Karte
   t.check('Weiterzählen auf 6: bleibt geschafft, Karte zeigt „✓ 6“, aria-label nennt 6 Tage.', input().value === '6' && prog(TAGE) === '✓ 6' && H.cell(TAGE).classList.contains('marked') && H.cell(TAGE).getAttribute('aria-label') === 'Tage am Stück, 6 Tage von 5');
   type('15');
   t.check('Zahl direkt eintippen (15): sofort gespeichert, Eingabefeld bleibt unverändert stehen, Karte „✓ 15“.', card().stand[TAGE] === 15 && input().value === '15' && prog(TAGE) === '✓ 15' && /Geschafft: 15 Tage/.test(progress().textContent));
+  type('007');
+  t.check('Beim Tippen wird das Eingabefeld nicht neu geschrieben: „007“ bleibt stehen, gezählt wird 7.', card().stand[TAGE] === 7 && input().value === '007');
   type('1');
   type('10');
   t.check('Mehrstellig tippen (erst „1“, dann „10“): am Ende steht 10.', card().stand[TAGE] === 10 && input().value === '10');
