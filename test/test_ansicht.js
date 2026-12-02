@@ -1,6 +1,6 @@
 const { loadApp, reloadWithState, createChecker, createHelpers } = require('./test-helpers');
 
-// Oberfläche (js/04-ansicht.js, 05-einstellungen.js): Tabs, Spieleliste, Karte, Gewinn-Anzeige, Bestätigungen, Escaping.
+// Oberfläche (js/05-ansicht.js, 06-einstellungen.js): Tabs, Spieleliste, Karte, Gewinn-Anzeige, Bestätigungen, Escaping.
 (async () => {
   const t = createChecker();
   const { window: w, document: d, errors } = await loadApp({ trackErrors: true });

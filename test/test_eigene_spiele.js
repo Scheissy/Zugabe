@@ -274,6 +274,12 @@ const setPending = (win, backup, analysis) => { win.__b = backup; win.__a = anal
   t.check('Manipulierte eigeneSpiele: ungültige Größe, fremde Kennung, Müll und doppelte Kennung werden abgelehnt; nur der saubere Eintrag ist „neu“.', tan.eigene.map(e => e.status).join() === 'fehler,fehler,fehler,neu,fehler');
   setPending(T.window, tampered, tan);
   t.check('Im Dialog steht der Titel als Text, es wird nichts ausgeführt.', !T.document.querySelector('#importBody img') && !T.window.__pwned && T.document.getElementById('importBody').textContent.includes('<img src=x'));
+  const htmlDup = { ...bk.eigeneSpiele[0], id: 'eigen-html-1', felder: ['<img src=x onerror="window.__pwned=4">', '<IMG src=x onerror="window.__pwned=4">', ...bk.eigeneSpiele[0].felder.slice(2)] };
+  const htmlBk = json(bk); htmlBk.eigeneSpiele = [htmlDup]; htmlBk.spiele = {};
+  const HT = await loadApp({ dataScript: DATA });
+  const han = HT.window.analyzeBackup(htmlBk);
+  setPending(HT.window, htmlBk, han);
+  t.check('Fehlertexte zu einem eigenen Spielbrett in der Sicherung (doppelte Felder mit HTML im Namen) werden als Text angezeigt, nichts wird ausgeführt.', han.eigene[0].status === 'fehler' && /doppelte Felder/.test(han.eigene[0].problems.join()) && /<img/i.test(HT.document.getElementById('importBody').textContent) && !HT.document.querySelector('#importBody img') && !HT.window.__pwned);
   const onlyCustom = json(bk); onlyCustom.spiele = {};
   const O = await loadApp({ dataScript: DATA });
   setPending(O.window, onlyCustom, O.window.analyzeBackup(onlyCustom));

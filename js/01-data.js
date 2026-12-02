@@ -131,41 +131,49 @@ function comboProblems(f) {
   return out;
 }
 
+// Prüft ein einzelnes (normalisiertes) Spiel. Rückgabe: Liste von { level: 'fehler' | 'hinweis', text }.
+// seen (optional): Kennungen früherer Spiele einer Liste; damit wird auch auf doppelte Kennungen geprüft und die eigene Kennung eingetragen.
+function gameProblems(g, seen) {
+  const out = [];
+  const add = (level, text) => out.push({ level: level, text: text });
+  if (!g || typeof g !== 'object') { add('fehler', 'Eintrag ist kein Objekt'); return out; }
+  if (typeof g.id !== 'string' || !/^[a-z0-9-]+$/.test(g.id)) add('fehler', 'id fehlt oder enthält andere Zeichen als a-z, 0-9, "-"');
+  else if (seen && seen.has(g.id)) add('fehler', 'id kommt mehrfach vor');
+  else if (seen) seen.add(g.id);
+  if (typeof g.titel !== 'string' || !g.titel.trim()) add('fehler', 'titel fehlt');
+  if (!GROESSEN.includes(g.groesse)) add('fehler', 'groesse muss eine ganze Zahl von ' + MIN_GROESSE + ' bis ' + MAX_GROESSE + ' sein');
+  if (!ZIELE.includes(g.ziel)) add('fehler', "ziel muss 'linie' oder 'vollbild' sein");
+  if (g.fest !== undefined && typeof g.fest !== 'boolean') add('fehler', 'fest muss true oder false sein');
+  if (!Array.isArray(g.felder) || g.felder.some(f => !(typeof f === 'string' ? f.trim() : isSpecialEntry(f)))) {
+    add('fehler', 'felder muss eine Liste aus nicht-leeren Texten, Kombi-Feldern oder Zählfeldern sein');
+    return out;
+  }
+  FIELD_TYPE_LIST.forEach(type => g.felder.filter(f => entryType(f) === type).forEach(f => type.problems(f).forEach(m => add('fehler', m))));
+  const norm = g.felder.map(f => String(feldText(f)).trim().toLowerCase());
+  const dups = norm.filter((f, k) => norm.indexOf(f) !== k);
+  if (dups.length) add('fehler', 'doppelte Felder: ' + [...new Set(dups)].join(', '));
+  if (Object.keys(g.kurz || {}).some(k => String(g.kurz[k]).length > MAX_KURZ)) add('hinweis', 'Kurztext länger als ' + MAX_KURZ + ' Zeichen (passt schlecht auf ein Feld)');
+  const tooLong = x => typeof x === 'string' && x.length > MAX_FELD_LEN;
+  if (g.felder.some(f => tooLong(feldText(f)) || (isComboEntry(f) && Array.isArray(f.punkte) && f.punkte.some(tooLong)))) {
+    add('hinweis', 'Feldtext länger als ' + MAX_FELD_LEN + ' Zeichen (wird gekürzt gespeichert)');
+  }
+  if (GROESSEN.includes(g.groesse)) {
+    const need = felderBenoetigt(g);
+    if (g.felder.length < need) add('fehler', 'zu wenige Felder: ' + g.felder.length + ' vorhanden, ' + need + ' nötig');
+    if (g.freiMitte && g.groesse % 2 === 0) add('hinweis', 'freiMitte wirkt nur bei ungerader Größe');
+  }
+  return out;
+}
+
 // Prüft alle Spiele. Rückgabe: Liste von { id, level: 'fehler' | 'hinweis', text }.
 // Spiele mit mindestens einem 'fehler' sind nicht spielbar (siehe playableGames).
 function validateGames(list) {
   list = normalizeGames(list);
   const issues = [];
   const seen = new Set();
-  const add = (id, level, text) => issues.push({ id: id, level: level, text: text });
   (list || []).forEach((g, i) => {
     const id = g && typeof g.id === 'string' ? g.id : '#' + (i + 1);
-    if (!g || typeof g !== 'object') { add(id, 'fehler', 'Eintrag ist kein Objekt'); return; }
-    if (typeof g.id !== 'string' || !/^[a-z0-9-]+$/.test(g.id)) add(id, 'fehler', 'id fehlt oder enthält andere Zeichen als a-z, 0-9, "-"');
-    else if (seen.has(g.id)) add(id, 'fehler', 'id kommt mehrfach vor');
-    else seen.add(g.id);
-    if (typeof g.titel !== 'string' || !g.titel.trim()) add(id, 'fehler', 'titel fehlt');
-    if (!GROESSEN.includes(g.groesse)) add(id, 'fehler', 'groesse muss eine ganze Zahl von ' + MIN_GROESSE + ' bis ' + MAX_GROESSE + ' sein');
-    if (!ZIELE.includes(g.ziel)) add(id, 'fehler', "ziel muss 'linie' oder 'vollbild' sein");
-    if (g.fest !== undefined && typeof g.fest !== 'boolean') add(id, 'fehler', 'fest muss true oder false sein');
-    if (!Array.isArray(g.felder) || g.felder.some(f => !(typeof f === 'string' ? f.trim() : isSpecialEntry(f)))) {
-      add(id, 'fehler', 'felder muss eine Liste aus nicht-leeren Texten, Kombi-Feldern oder Zählfeldern sein');
-      return;
-    }
-    FIELD_TYPE_LIST.forEach(type => g.felder.filter(f => entryType(f) === type).forEach(f => type.problems(f).forEach(m => add(id, 'fehler', m))));
-    const norm = g.felder.map(f => String(feldText(f)).trim().toLowerCase());
-    const dups = norm.filter((f, k) => norm.indexOf(f) !== k);
-    if (dups.length) add(id, 'fehler', 'doppelte Felder: ' + [...new Set(dups)].join(', '));
-    if (Object.keys(g.kurz || {}).some(k => String(g.kurz[k]).length > MAX_KURZ)) add(id, 'hinweis', 'Kurztext länger als ' + MAX_KURZ + ' Zeichen (passt schlecht auf ein Feld)');
-    const tooLong = x => typeof x === 'string' && x.length > MAX_FELD_LEN;
-    if (g.felder.some(f => tooLong(feldText(f)) || (isComboEntry(f) && Array.isArray(f.punkte) && f.punkte.some(tooLong)))) {
-      add(id, 'hinweis', 'Feldtext länger als ' + MAX_FELD_LEN + ' Zeichen (wird gekürzt gespeichert)');
-    }
-    if (GROESSEN.includes(g.groesse)) {
-      const need = felderBenoetigt(g);
-      if (g.felder.length < need) add(id, 'fehler', 'zu wenige Felder: ' + g.felder.length + ' vorhanden, ' + need + ' nötig');
-      if (g.freiMitte && g.groesse % 2 === 0) add(id, 'hinweis', 'freiMitte wirkt nur bei ungerader Größe');
-    }
+    gameProblems(g, seen).forEach(p => issues.push({ id: id, level: p.level, text: p.text }));
   });
   return issues;
 }
@@ -194,7 +202,7 @@ function kurzOf(game, text) {
 }
 
 // Mitgelieferte Spiele (bingo-data.js) ändern sich zur Laufzeit nicht. Dazu kommen die eigenen Spielbretter der Person
-// (customGames, siehe js/09-eigene.js): setCustomGames() setzt sie und baut allGames neu auf.
+// (customGames, siehe js/10-eigene.js): setCustomGames() setzt sie und baut allGames neu auf.
 const builtinGames = normalizeGames(typeof BINGO_GAMES !== 'undefined' ? BINGO_GAMES : []);
 let customGames = [];
 let allGames = builtinGames.slice();

@@ -266,5 +266,15 @@ const TAGE = 6, LOC = 7, KOMBI = 8;   // Positionen auf der festen Karte
   const fresh = HR.cells().filter(c => c.classList.contains('counter'));   // die Karte wurde neu gezeichnet: Felder neu suchen
   t.check('„2 unterschiedliche Locations an einem Tag“ ist bei 2 geschafft, die Tage-Felder erst bei 5.', fresh.find(c => /Locations/.test(c.textContent)).classList.contains('marked') && !fresh.some(c => /Tage/.test(c.textContent) && c.classList.contains('marked')));
   t.check('Während des gesamten Ablaufs gab es keine JS-Fehler.', [A, A2, AE, AO, A3, A5, AR].every(x => x.errors.length === 0), [A.errors, A2.errors, AE.errors, AR.errors]);
-  t.finish();
+    // ───────── Neue Karte fragt auch nach, wenn nur ein Zähler hochgezählt wurde ─────────
+  const Z = await loadApp({ trackErrors: true, dataScript: GAME });
+  const zw = Z.window, zh = createHelpers(zw, Z.document);
+  zw.localStorage.clear(); zw.startGame('z');
+  zw.eval("appState.activeGame = 'z'; appState.settings.confirmNewCard = true");
+  t.check('Ohne Markierung und ohne Zähler fragt „Neue Karte“ nicht nach.', zw.eval('hasMarks()') === false && (zw.askNewCard(), !zh.modalOpen('confirmModal')));
+  zw.eval("appState.activeGame = 'z'; appState.settings.autoDatum = false");   // sonst trägt das Hochzählen selbst ein Datum ein, und das zählt schon für sich
+  zw.changeZahl(TAGE, 1);
+  t.check('Nur ein Zählerstand (keine Markierung, kein Datum, Schwelle nicht erreicht): „Neue Karte“ fragt nach, bevor die Karte ersetzt wird.', zw.eval("markedCount(appState.cards.z) === 0 && Object.keys(appState.cards.z.stand).length === 1 && Object.keys(appState.cards.z.details || {}).length === 0") && zw.eval('hasMarks()') === true && (zw.askNewCard(), zh.modalOpen('confirmModal')));
+
+t.finish();
 })();

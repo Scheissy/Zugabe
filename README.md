@@ -29,7 +29,7 @@ felder: [ ['Gitarrist verpasst den Einsatz', 'Einsatz'], 'Regen im Konzert', { t
 ### Felder, Textanpassung und Zoom
 
 - **Alle Felder sind gleich groß** (quadratisch, unabhängig vom Text). Der Text wird in die Felder eingepasst, nicht umgekehrt.
-- **So viel Text wie möglich, aber lesbar** (`js/06-passung.js`): Die App nimmt den ganzen Text, wenn er ohne Wortbruch mit mindestens
+- **So viel Text wie möglich, aber lesbar** (`js/07-passung.js`): Die App nimmt den ganzen Text, wenn er ohne Wortbruch mit mindestens
   10 px aufs Feld passt, sonst den Kurztext des Spiels, dann den ganzen Text bis hinunter zu 8 px, dann mit Silbentrennung und zuletzt gekürzt mit „…“.
 - **Zoom nur für das Spielfeld:** Zwei Finger auseinander, die Tasten − / ＋ oder die Stufen-Buttons 100 %, 200 %, 300 % und 400 % (Maximum) über der Karte.
   Der Button „100 %“ bringt das ganze Spielfeld zurück; links daneben steht der aktuelle Wert, die aktive Stufe ist hervorgehoben.
@@ -123,7 +123,8 @@ Karten; Karten anderer Spiele und abgelehnte Karten bleiben unverändert. Die Ei
 
 ### Eigene Spielbretter (entwerfen, teilen, importieren)
 
-Auf der Seite „Spiele“: **＋ Eigenes Spielbrett** öffnet den Editor (`js/10-editor.js`), **Spielbrett importieren** liest eine geteilte Datei.
+Aufgeteilt in `js/10-eigene.js` (bereinigen, prüfen, speichern, löschen), `js/11-teilen.js` (Datei teilen, importieren, Sicherung) und `js/12-editor.js` (Editor).
+Auf der Seite „Spiele“: **＋ Eigenes Spielbrett** öffnet den Editor (`js/12-editor.js`), **Spielbrett importieren** liest eine geteilte Datei.
 Unter jedem Spiel stehen Knöpfe: eigene Spielbretter lassen sich **bearbeiten, teilen und löschen**, mitgelieferte **als Vorlage kopieren**.
 
 - **Editor:** Titel, Beschreibung, Größe (2 bis 12), Ziel (Linie/Vollbild), Freifeld (nur bei ungerader Größe), „Feste Karte“ (dann mit ▲/▼ sortierbar) und die Feldliste.
@@ -182,21 +183,24 @@ Mit `eigene: true` kann man zusätzlich zu den festen Punkten eigene Einträge e
 
 ## Neue Datei hinzufügen
 
-1. Datei `js/NN-name.js` mit den zwei Kopfzeilen und der Anmeldung (`BINGO_PARTS.push(...)`) wie in den anderen Dateien
+1. Datei `js/NN-name.js` mit den zwei Kopfzeilen und der Anmeldung (`BINGO_PARTS.push(...)`) wie in den anderen Dateien. `NN` ist die Ladereihenfolge,
+   fortlaufend ohne Zusätze wie `09b`; wer mitten einfügt, nummeriert die folgenden Dateien um (Namen überall ersetzen, `./test/run-tests.sh split_files` findet vergessene Stellen)
 2. Skript-Tag in `index.html`, Name in `BINGO_EXPECTED_PARTS` (`js/99-main.js`), Eintrag in `ASSETS` (`sw.js`)
 3. `./test/run-tests.sh split_files` zeigt, wenn eine der drei Stellen fehlt
 
 ## Feld-Typen (Text, Kombi-Feld, Zählfeld)
 
-Was je Art von Feld anders ist, steht in **einer Tabelle**: `FIELD_TYPES` in `js/03b-feldtypen.js` (je Typ: Prüfung der Spieldaten, Zelle auf der Karte,
+Was je Art von Feld anders ist, steht in **einer Tabelle**: `FIELD_TYPES` in `js/04-feldtypen.js` (je Typ: Prüfung der Spieldaten, Zelle auf der Karte,
 Bereinigung beim Laden, „geschafft“-Regel, Zählnummern, Anzeige auf dem Spielfeld, Zeile in der Lupe, Bereich im Dialog „Datum & Info“, Vergleich beim Import).
 Die anderen Dateien fragen mit `entryType(f)` (Eintrag in den Spieldaten) bzw. `cellType(c)` (Zelle auf der Karte) nach dem Typ.
 
 Einen neuen Typ ergänzen:
 1. Eintrag in `FIELD_TYPES` (und in `FIELD_TYPE_LIST`) sowie die Erkennung in `entryType` / `cellType`.
-2. Seine Hilfsfunktionen: Zelle aus dem Spieleintrag (`…Cell`), Bereinigung (`sanitize…Cell` in `02-storage.js`), Prüfung (`…Problems` in `01-data.js`), Vergleich (`same…` in `08-sicherung.js`).
-3. Hat er einen eigenen Dialog: dessen Funktionen in `04-ansicht.js`. Eigene Karten-Daten (wie `checks`, `stand`) bei `sanitizeCard` und `createCard` ergänzen.
-4. Mutationen in `test/mutations_spiel.json` und Tests ergänzen, dann `./test/run-tests.sh` und die Mutationskontrolle.
+2. Seine Hilfsfunktionen: Zelle aus dem Spieleintrag (`…Cell`), Bereinigung (`sanitize…Cell` in `02-storage.js`), Prüfung (`…Problems` in `01-data.js`), Vergleich (`same…` in `09-sicherung.js`).
+3. Hat er einen eigenen Dialog: dessen Funktionen in `05-ansicht.js`. Eigene Karten-Daten (wie `checks`, `stand`) bei `sanitizeCard` und `createCard` ergänzen.
+4. Soll sich der Typ in **eigenen Spielbrettern** anlegen lassen: `itemFromEntry`, `entryFromItem` und `itemDetailsHtml` in `12-editor.js` sowie `cleanFieldDef` in `10-eigene.js`.
+   Ohne `cleanFieldDef` fallen Felder des neuen Typs beim Speichern und Importieren still weg.
+5. Mutationen in `test/mutations_spiel.json` (bzw. `mutations_eigene.json`) und Tests ergänzen, dann `./test/run-tests.sh` und die Mutationskontrolle.
 
 Bewusst **nicht** in der Tabelle: die Aktionen, die nur ein Typ kennt (Häkchen setzen, Zählerstand ändern - `toggleCheck`, `setZahl` …), und die Karten-Daten je Typ in `sanitizeCard`.
 

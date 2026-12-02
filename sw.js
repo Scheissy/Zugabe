@@ -1,4 +1,4 @@
-const CACHE = 'zugabe-v9';
+const CACHE = 'zugabe-v10';
 // Die App besteht aus index.html + css/app.css + den Skripten js/*.js (Reihenfolge wie in
 // index.html). Jede neue Datei hier eintragen - test_split_files.js prüft das.
 const ASSETS = [
@@ -7,14 +7,15 @@ const ASSETS = [
   './js/01-data.js',
   './js/02-storage.js',
   './js/03-spiel.js',
-  './js/03b-feldtypen.js',
-  './js/04-ansicht.js',
-  './js/05-einstellungen.js',
-  './js/06-passung.js',
-  './js/07-details.js',
-  './js/08-sicherung.js',
-  './js/09-eigene.js',
-  './js/10-editor.js',
+  './js/04-feldtypen.js',
+  './js/05-ansicht.js',
+  './js/06-einstellungen.js',
+  './js/07-passung.js',
+  './js/08-details.js',
+  './js/09-sicherung.js',
+  './js/10-eigene.js',
+  './js/11-teilen.js',
+  './js/12-editor.js',
   './js/99-main.js',
   './bingo-data.js',
   './manifest.json',

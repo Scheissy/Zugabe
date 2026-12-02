@@ -4,7 +4,7 @@
 
 // Prüft zuerst, ob alle Teile geladen wurden (z. B. nach einem unvollständigen Update oder bei
 // fehlender Datei im Offline-Cache) und warnt sichtbar, statt mit kryptischen Fehlern zu starten.
-const BINGO_EXPECTED_PARTS = ["01-data", "02-storage", "03-spiel", "03b-feldtypen", "04-ansicht", "05-einstellungen", "06-passung", "07-details", "08-sicherung", "09-eigene", "10-editor", "99-main"];
+const BINGO_EXPECTED_PARTS = ["01-data", "02-storage", "03-spiel", "04-feldtypen", "05-ansicht", "06-einstellungen", "07-passung", "08-details", "09-sicherung", "10-eigene", "11-teilen", "12-editor", "99-main"];
 function checkAppParts(expected) {
   const loaded = window.BINGO_PARTS || [];
   const missing = expected.filter(p => !loaded.includes(p));

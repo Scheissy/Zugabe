@@ -78,19 +78,19 @@
   },
   {
    "name": "M10 Hintergrund-Tipp schließt auch bei Tipp auf die Karte",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "if (el && el.classList && el.classList.contains('modal-backdrop')) closeModal(el.id);",
    "new": "if (el) closeModal(el.id);"
   },
   {
    "name": "M11 Rückfrage ignoriert die Einstellung",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "if (appState.settings.confirmNewCard && hasMarks()) askConfirm('Neue Karte?'",
    "new": "if (hasMarks()) askConfirm('Neue Karte?'"
   },
   {
    "name": "K1 Schwelle: > statt >=",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "comboCount(card, p) >= c.ab",
    "new": "comboCount(card, p) > c.ab"
   },
@@ -120,7 +120,7 @@
   },
   {
    "name": "K6 Punkt-Text nicht maskiert",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "<span>${esc(name)}</span></label>",
    "new": "<span>${name}</span></label>"
   },
@@ -138,7 +138,7 @@
   },
   {
    "name": "K9 Rückfrage übersieht reine Häkchen",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": " + Object.keys(card.checks || {}).length",
    "new": ""
   },
@@ -162,13 +162,13 @@
   },
   {
    "name": "E4 Kein neues Eingabefeld nach dem Ausfüllen",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "if (!inputs.length || (inputs[inputs.length - 1].value.trim() && inputs.length < MAX_EIGENE)) addOwnInput('');",
    "new": "if (!inputs.length) addOwnInput('');"
   },
   {
    "name": "E5 Eingabefelder wachsen über die Höchstzahl hinaus",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "inputs[inputs.length - 1].value.trim() && inputs.length < MAX_EIGENE)) addOwnInput('');",
    "new": "inputs[inputs.length - 1].value.trim())) addOwnInput('');"
   },
@@ -186,19 +186,19 @@
   },
   {
    "name": "E8 Doppelte Einträge werden nicht markiert",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "inp.classList.toggle('dup', !!key && seen.has(key));",
    "new": "inp.classList.toggle('dup', false);"
   },
   {
    "name": "E9 Rückfrage übersieht reine eigene Einträge",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": " + Object.keys(card.eigene || {}).length",
    "new": ""
   },
   {
    "name": "E10 Platzhalter aus eigeneHinweis wird ignoriert",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "input.placeholder = (cur && cur.c.h) || 'Weiteren Punkt eintragen';",
    "new": "input.placeholder = 'Weiteren Punkt eintragen';"
   },
@@ -210,19 +210,19 @@
   },
   {
    "name": "L2 Lupen-Text nicht maskiert",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "<span class=\"lupe-text\">${esc(full)}</span>",
    "new": "<span class=\"lupe-text\">${full}</span>"
   },
   {
    "name": "L3 aria-label/Tooltip nicht maskiert",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "const ariaText = esc(c) + (cnt > 1",
    "new": "const ariaText = c + (cnt > 1"
   },
   {
    "name": "L4 Lupe automatisch nur bei Kurztexten (nicht ab 7×7)",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "return game.groesse >= 7 || Object.keys(game.kurz || {}).length > 0;",
    "new": "return Object.keys(game.kurz || {}).length > 0;"
   },
@@ -234,49 +234,49 @@
   },
   {
    "name": "L6 Einstellung 'Kurztexte' wirkungslos",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "const lab = displayText(appState.settings.useKurz && kurzOf(game, c) || c);",
    "new": "const lab = displayText(kurzOf(game, c) || c);"
   },
   {
    "name": "L7 Neue Karte lässt die Lupe stehen",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "newCardFor(id); lupePos = -1; renderBoard();",
    "new": "newCardFor(id); renderBoard();"
   },
   {
    "name": "L8 Ungültiger Lupen-Modus wird übernommen",
-   "file": "js/05-einstellungen.js",
+   "file": "js/06-einstellungen.js",
    "old": "  if (!LUPE_MODES.includes(value)) return;\n",
    "new": ""
   },
   {
    "name": "F1 Mindestschrift für lesbaren Text ignoriert",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "const hit = pass(pref, false) || pass(min, false) || pass(min, true);",
    "new": "const hit = pass(min, false) || pass(min, true);"
   },
   {
    "name": "F2 Kürzen liefert den ungekürzten Text",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "const text = lo ? v.slice(0, lo).trimEnd() + '…' : '…';",
    "new": "const text = v;"
   },
   {
    "name": "F3 Zoom nach oben nicht begrenzt",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z)));",
    "new": "z = Math.max(ZOOM_MIN, Math.round(z));"
   },
   {
    "name": "F4 Zwei-Finger-Zoom läuft bei einem Finger weiter",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "if (!pinch || e.touches.length !== 2) return;",
    "new": "if (!pinch) return;"
   },
   {
    "name": "F5 Symbol-Einstellung wirkungslos",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "return appState.settings.icons ? String(s) : stripIcons(s);",
    "new": "return String(s);"
   },
@@ -288,67 +288,67 @@
   },
   {
    "name": "F7 Karte wird nach dem Zeichnen nicht angepasst",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "  renderLupe();\n  fitBoard();\n}\nfunction onCell(p) {",
    "new": "  renderLupe();\n}\nfunction onCell(p) {"
   },
   {
    "name": "F8 Zoom bleibt beim Öffnen eines Spiels stehen",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "  lupePos = -1;\n  resetZoom();",
    "new": "  lupePos = -1;"
   },
   {
    "name": "F9 Kombi-Feld reserviert keine Höhe für den Fortschritt",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "reserve: combo ? (s => s * 0.98 + 3) : null",
    "new": "reserve: null"
   },
   {
    "name": "F10 Brennpunkt des Zooms ignoriert",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "const ox = fx === undefined ? sc.clientWidth / 2 : fx,",
    "new": "const ox = sc.clientWidth / 2,"
   },
   {
    "name": "F11 Zoom-Schritt falsch",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "boardZoom * (dir > 0 ? 1.25 : 0.8)",
    "new": "boardZoom * (dir > 0 ? 1.25 : 1.25)"
   },
   {
    "name": "F12 Silbentrennung ohne Trennstrich",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "lines.push(rest.slice(0, Math.max(k, 1)) + '-');",
    "new": "lines.push(rest.slice(0, Math.max(k, 1)));"
   },
   {
    "name": "F13 Ganzer Text fehlt bei Kurztext im aria-label",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "if (res.cut || res.variant > 0) {",
    "new": "if (false) {"
   },
   {
    "name": "P1 Aktive Zoomstufe wird nicht hervorgehoben",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "    b.classList.toggle('on', on);\n",
    "new": ""
   },
   {
    "name": "P2 aria-pressed der Zoomstufen wird nicht gepflegt",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "    b.setAttribute('aria-pressed', String(on));\n",
    "new": ""
   },
   {
    "name": "P3 Stufen-Button springt auf falschen Wert",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "onclick=\"setZoom(${z})\"",
    "new": "onclick=\"setZoom(${z + 50})\""
   },
   {
    "name": "P4 Stufe 500 % statt 400 %",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "const ZOOM_PRESETS = [100, 200, 300, 400];",
    "new": "const ZOOM_PRESETS = [100, 200, 300, 500];"
   },
@@ -390,19 +390,19 @@
   },
   {
    "name": "D7 Klick nach langem Drücken markiert trotzdem",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "if (fired) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); }",
    "new": "if (false) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); }"
   },
   {
    "name": "D8 Rückfrage übersieht reine Details",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": " + Object.keys(card.details || {}).length",
    "new": ""
   },
   {
    "name": "D9 Info in der Lupe nicht maskiert",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "${esc(det.i)}",
    "new": "${det.i}"
   },
@@ -414,13 +414,13 @@
   },
   {
    "name": "D11 Hinweispunkt für Info fehlt",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "${m ? ' marked' : ''}${w}${hasInfo(card, p) ? ' info' : ''}\" data-p=\"${p}\"${cnt",
    "new": "${m ? ' marked' : ''}${w}\" data-p=\"${p}\"${cnt"
   },
   {
    "name": "D12 Wischen bricht langes Drücken nicht ab",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "Math.hypot(e.clientX - sx, e.clientY - sy) > 10",
    "new": "Math.hypot(e.clientX - sx, e.clientY - sy) > 1000"
   },
@@ -444,97 +444,103 @@
   },
   {
    "name": "B1 Fehlende Felder werden beim Import nicht geprüft",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (!f) missing.push(key);",
    "new": "if (false) missing.push(key);"
   },
   {
    "name": "B2 Doppelte Felder werden nicht geprüft",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (seen.has(key)) dups.push(key);",
    "new": ""
   },
   {
    "name": "B3 Eigene Einträge des Kombi-Felds werden nicht verglichen",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": " && !!cell.e === (f.eigene === true)",
    "new": ""
   },
   {
    "name": "B4 Schwelle des Kombi-Felds wird nicht verglichen",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "const cut = x => String(x).slice(0, MAX_FELD_LEN);\n  return cell.ab === f.ab && ",
    "new": "const cut = x => String(x).slice(0, MAX_FELD_LEN);\n  return "
   },
   {
    "name": "B5 Einstellungen werden ohne Haken übernommen",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (opts && opts.settings && analysis.hasSettings)",
    "new": "if (analysis.hasSettings)"
   },
   {
    "name": "B6 Fremdes Dateiformat wird akzeptiert",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (!isObj(b) || b.format !== BACKUP_FORMAT) return",
    "new": "if (!isObj(b)) return"
   },
   {
    "name": "B7 Neuere Sicherungsversion wird akzeptiert",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (b.version > BACKUP_VERSION) return",
    "new": "if (false) return"
   },
   {
    "name": "B8 Abweichende Kartengröße wird ignoriert",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (entry.groesse !== undefined && entry.groesse !== game.groesse) {",
    "new": "if (false) {"
   },
   {
    "name": "B9 Abgelehnte Karten werden trotzdem übernommen",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (g.status === 'ok') { appState.cards[g.id] = g.card; n++; }",
    "new": "{ appState.cards[g.id] = g.card; n++; }"
   },
   {
    "name": "B10 Meldungen aus der Datei werden nicht maskiert",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "<small>${esc(p)}</small>",
    "new": "<small>${p}</small>"
   },
   {
+   "name": "B10b Meldungen zu Karten aus der Datei werden nicht maskiert",
+   "file": "js/09-sicherung.js",
+   "old": "<b>✕ ${esc(g.titel)}</b>${g.problems.map(p => `<small>${esc(p)}</small>`)",
+   "new": "<b>✕ ${esc(g.titel)}</b>${g.problems.map(p => `<small>${p}</small>`)"
+  },
+  {
    "name": "B11 Export enthält nur das erste Spiel",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "Object.keys(appState.cards).forEach(id => {",
    "new": "Object.keys(appState.cards).slice(0, 1).forEach(id => {"
   },
   {
    "name": "B12 Import wird nicht gespeichert",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "  saveToStorage();\n  return n;",
    "new": "  return n;"
   },
   {
    "name": "B13 Dateiauswahl wird nicht geleert",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "  input.value = '';",
    "new": ""
   },
   {
    "name": "B14 Zu große Datei wird gelesen",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "if (text.length > BACKUP_MAX_BYTES) return",
    "new": "if (false) return"
   },
   {
    "name": "B15 Importierte Einstellungen werden nicht geprüft",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "appState.settings = sanitizeSettings(backup.settings);",
    "new": "appState.settings = backup.settings;"
   },
   {
    "name": "B16 Importieren trotz 0 gültiger Karten möglich",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "yes.disabled = ok === 0 && nNew === 0;",
    "new": "yes.disabled = false;"
   },
@@ -547,7 +553,7 @@
   {
    "name": "G2 Typ von 'fest' wird nicht geprüft",
    "file": "js/01-data.js",
-   "old": "if (g.fest !== undefined && typeof g.fest !== 'boolean') add(id, 'fehler', 'fest muss true oder false sein');",
+   "old": "if (g.fest !== undefined && typeof g.fest !== 'boolean') add('fehler', 'fest muss true oder false sein');",
    "new": ""
   },
   {
@@ -588,31 +594,31 @@
   },
   {
    "name": "C7 Entmarkieren ohne Rückfrage trotz Zähler",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "  if (n > 1) {   // Entmarkieren würde die Zählung löschen",
    "new": "  if (false) {   // Entmarkieren würde die Zählung löschen"
   },
   {
    "name": "C8 Zähler-Zeile auch bei Kombi-Feldern sichtbar",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "const show = typeof c === 'string' && zaehlerAn();",
    "new": "const show = c !== null && c !== undefined && zaehlerAn();"
   },
   {
    "name": "C9 Zählerhinweis fehlt auf dem Feld",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "${cnt > 1 ? ` data-n=\"${cnt}\"` : ''}",
    "new": ""
   },
   {
    "name": "C10 Dialog-Datum nach dem Markieren per Plus nicht aktualisiert",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "  syncDetailEntry(pagesBefore);\n  renderBoard();\n  renderCountRow();",
    "new": "  renderBoard();\n  renderCountRow();"
   },
   {
    "name": "C11 Plus bei Maximum nicht gesperrt",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "document.getElementById('countPlus').disabled = n >= MAX_COUNT;",
    "new": "document.getElementById('countPlus').disabled = false;"
   },
@@ -624,25 +630,25 @@
   },
   {
    "name": "S2 Auswahl wird beim Öffnen nicht weggeräumt",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "  clearSelectionSoon();\n  openModal('detailModal');",
    "new": "  openModal('detailModal');"
   },
   {
    "name": "S3 Auswahl wird nach dem Loslassen nicht weggeräumt",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "{ if (fired) { clearSelection(); setTimeout(clearSelection, 80); } }",
    "new": "{ }"
   },
   {
    "name": "S4 Auswahl im Eingabefeld wird mit weggeräumt",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))",
    "new": "true"
   },
   {
    "name": "S5 Spätere Auswahl wird nicht weggeräumt",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "  [150, 700].forEach(ms => setTimeout(clearSelection, ms));",
    "new": ""
   },
@@ -654,25 +660,25 @@
   },
   {
    "name": "Q1 Zeile 'Anzahl' ignoriert die Einstellung",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "const show = typeof c === 'string' && zaehlerAn();",
    "new": "const show = typeof c === 'string';"
   },
   {
    "name": "Q2 Zählerhinweis auf dem Feld trotz 'Zähler aus'",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "const cnt = zaehlerAn() ? countOf(card, p) : 0;",
    "new": "const cnt = countOf(card, p);"
   },
   {
    "name": "Q3 Zahl in der Lupe trotz 'Zähler aus'",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "(zaehlerAn() && countOf(card, p) > 1",
    "new": "(countOf(card, p) > 1"
   },
   {
    "name": "Q4 Rückfrage beim Entmarkieren trotz 'Zähler aus'",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "const n = card && zaehlerAn() ? countOf(card, p) : 0;",
    "new": "const n = card ? countOf(card, p) : 0;"
   },
@@ -714,43 +720,43 @@
   },
   {
    "name": "X4 Import stellt Textfelder nicht auf Kombi-Felder um",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "const migrated = migrateCombos(game, card);",
    "new": "const migrated = [];"
   },
   {
    "name": "X5 Umstellung ohne Hinweis im Import",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "notes: r.card ? r.notes : [], card: r.card,",
    "new": "notes: [], card: r.card,"
   },
   {
    "name": "R1 Häkchen der eigenen Zeile zeigt nicht, ob der Eintrag zählt",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "      if (chk) chk.checked = !!key && !inp.classList.contains('dup');   // Häkchen = der Eintrag zählt\n",
    "new": ""
   },
   {
    "name": "R2 Beim Aufräumen bleibt das Häkchen der Zeile stehen",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "    inputs[inputs.length - 1].parentNode.remove();",
    "new": "    inputs[inputs.length - 1].remove();"
   },
   {
    "name": "R3 Linie zwischen festen und eigenen Zeilen fehlt (has-own)",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "  document.getElementById('comboList').classList.toggle('has-own', !!c.e);\n",
    "new": ""
   },
   {
    "name": "R4 Tipp auf die Zeile setzt den Cursor nicht ins Feld",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "  row.addEventListener('click', e => { if (e.target !== input) input.focus(); });\n",
    "new": ""
   },
   {
    "name": "R5 Doppelter Eintrag ohne Hinweis im Tooltip",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "      inp.title = inp.classList.contains('dup') ? 'Zählt nicht doppelt' : '';\n",
    "new": ""
   },
@@ -768,7 +774,7 @@
   },
   {
    "name": "R8 Aufräumen beim Verlassen lässt die Zeile stehen",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "el !== document.activeElement) el.parentNode.remove(); });",
    "new": "el !== document.activeElement) el.remove(); });"
   },
@@ -780,13 +786,13 @@
   },
   {
    "name": "ZF1 Zählfeld zählt schon bei 1",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "isMarked: (card, p, c) => zahlOf(card, p) >= c.ab,",
    "new": "isMarked: (card, p, c) => zahlOf(card, p) >= 1,"
   },
   {
    "name": "ZF2 Zählfeld zählt erst über dem Schwellwert",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "isMarked: (card, p, c) => zahlOf(card, p) >= c.ab,",
    "new": "isMarked: (card, p, c) => zahlOf(card, p) > c.ab,"
   },
@@ -816,7 +822,7 @@
   },
   {
    "name": "ZF7 Neue Karte fragt bei Zählerständen nicht nach",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": " + Object.keys(card.stand || {}).length > 0;",
    "new": " > 0;"
   },
@@ -846,13 +852,13 @@
   },
   {
    "name": "ZF12 Schwelle des Zählfelds wird beim Import nicht verglichen",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "return cell.ab === f.ab && (cell.u || '')",
    "new": "return (cell.u || '')"
   },
   {
    "name": "ZF13 Import stellt Textfeld nicht auf Zählfeld um",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "migrateCounters(game, card).forEach(",
    "new": "[].forEach("
   },
@@ -870,73 +876,73 @@
   },
   {
    "name": "ZF16 Karte zeigt bei geschafftem Zählfeld keinen Haken",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "m ? '✓ ' + k : k + '/' + c.ab",
    "new": "k + '/' + c.ab"
   },
   {
    "name": "ZF17 Eingetippte Zahl wird nicht begrenzt",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "return { n: Math.min(n, MAX_ZAHL), keep: n <= MAX_ZAHL };",
    "new": "return { n: n, keep: true };"
   },
   {
    "name": "ZF18 Plus bleibt bei 999 aktiv (beide Dialoge)",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "$('Plus').disabled = k >= MAX_ZAHL;",
    "new": "$('Plus').disabled = false;"
   },
   {
    "name": "ZF19 Zurücksetzen setzt auf 1",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "function zahlReset() { applyZahl(0, false); }",
    "new": "function zahlReset() { applyZahl(1, false); }"
   },
   {
    "name": "ZS1 Überblick zeigt Zählfeld-Stand nicht als geschafft",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "$('detailSpecialProgress').classList.toggle('done', isMarked(card, detailPos));",
    "new": "$('detailSpecialProgress').classList.toggle('done', false);"
   },
   {
    "name": "ZS2 Überblick zeigt abgehakte Punkte als offen",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "row(checked.includes(i), name, false)",
    "new": "row(false, name, false)"
   },
   {
    "name": "ZS3 Eigene Einträge fehlen im Überblick",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "(c.e ? eigeneZaehlende(card, p).map(x => row(true, x, true)).join('') : '')",
    "new": "''"
   },
   {
    "name": "ZS4 Punkttext im Überblick nicht maskiert",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "<span>${esc(text)}</span></li>",
    "new": "<span>${text}</span></li>"
   },
   {
    "name": "ZS5 Überblick erscheint auch bei Textfeldern",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "$('detailSpecial').style.display = has ? '' : 'none';",
    "new": "$('detailSpecial').style.display = '';"
   },
   {
    "name": "ZS8 Bearbeiten-Knopf lässt den Dialog offen",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "  const p = detailPos;\n  closeModal('detailModal');\n  openCombo(p);",
    "new": "  const p = detailPos;\n  openCombo(p);"
   },
   {
    "name": "ZS9 Dialog „Datum & Info“ zeigt den Zählerstand nicht",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "fillZahlControls('detailZahl', c, zahlOf(card, p), keepInput);",
    "new": "fillZahlControls('detailZahl', c, 0, keepInput);"
   },
   {
    "name": "ZS10 Eingetippte Zahl wird nicht ausgewertet (beide Dialoge)",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "if (z && card) apply(z.n, z.keep);",
    "new": "if (false) apply(z.n, z.keep);"
   },
@@ -948,31 +954,31 @@
   },
   {
    "name": "ZG1 Schalter „Geschafft“ auch bei eingeschaltetem Zähler",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "const show = typeof c === 'string' && !zaehlerAn();",
    "new": "const show = typeof c === 'string';"
   },
   {
    "name": "ZG2 Schalter „Geschafft“ fehlt bei ausgeschaltetem Zähler",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "const show = typeof c === 'string' && !zaehlerAn();",
    "new": "const show = false;"
   },
   {
    "name": "ZG3 Schalter zeigt den gespeicherten Stand nicht",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "if (show) document.getElementById('detailMark').checked = card.marks.includes(detailPos);",
    "new": "if (show) document.getElementById('detailMark').checked = false;"
   },
   {
    "name": "ZG4 Schalter ändert das Feld nicht",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "  const pagesBefore = entryPages(card, detailPos);\n  const r = toggleMark(appState.activeGame, detailPos);",
    "new": "  const pagesBefore = entryPages(card, detailPos);\n  const r = { changed: false };"
   },
   {
    "name": "ZG5 Datum nach dem Anhaken erscheint nicht im Dialog",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "    syncDetailEntry(pagesBefore);\n    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderMarkRow();",
    "new": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  renderMarkRow();"
   },
@@ -990,7 +996,7 @@
   },
   {
    "name": "C14 Minus im Dialog bleibt bei 1 gesperrt",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "document.getElementById('countMinus').disabled = n <= 0;",
    "new": "document.getElementById('countMinus').disabled = n <= 1;"
   },
@@ -1008,13 +1014,13 @@
   },
   {
    "name": "ZE3 Einträge pro Zählnummer auch bei ausgeschaltetem Zähler",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "pages: (card, p) => zaehlerAn() ? Math.max(1, countOf(card, p)) : 1,",
    "new": "pages: (card, p) => Math.max(1, countOf(card, p)),"
   },
   {
    "name": "ZE4 Zählfeld hat nur eine Zählnummer",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "pages: (card, p) => Math.max(1, zahlOf(card, p)),",
    "new": "pages: () => 1,"
   },
@@ -1062,91 +1068,91 @@
   },
   {
    "name": "ZE12 Dialog springt nach ＋ nicht auf den neuen Eintrag",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "if (pages > pagesBefore || detailEntry > pages) detailEntry = pages;",
    "new": "if (detailEntry > pages) detailEntry = pages;"
   },
   {
    "name": "ZE13 Blättern über das Ende hinaus",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "const n = Math.min(Math.max(detailEntry + dir, 1), entryPages(card, detailPos));",
    "new": "const n = Math.max(detailEntry + dir, 1);"
   },
   {
    "name": "ZE14 Datum wird immer in Eintrag 1 gespeichert",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "{ d: v }, detailEntry)",
    "new": "{ d: v })"
   },
   {
    "name": "ZE15 Info wird immer in Eintrag 1 gespeichert",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "{ i: v }, detailEntry)",
    "new": "{ i: v })"
   },
   {
    "name": "ZE16 Dialog öffnet bei Eintrag 1",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "detailEntry = entryPages(card, p);   // bei mehreren",
    "new": "detailEntry = 1;   // bei mehreren"
   },
   {
    "name": "ZE17 Blättern auch bei einer Zählnummer sichtbar",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "document.getElementById('detailPager').style.display = pages > 1 ? '' : 'none';",
    "new": "document.getElementById('detailPager').style.display = '';"
   },
   {
    "name": "ZE18 Lupe nennt die Zählnummer nicht",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "    + (det && pages > 1 ? `<span class=\"lupe-detail\">Eintrag ${det.n} von ${pages}</span>` : '')\n",
    "new": ""
   },
   {
    "name": "ZE19 Lupe zeigt nur Eintrag 1",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "const det = latestEntry(card, lupePos), pages",
    "new": "const det = entryOf(card, lupePos, 1), pages"
   },
   {
    "name": "ZD1 Zählerstand ändert die Karte nicht sichtbar",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "    if (before) before();\n    renderBoard();",
    "new": "    if (before) before();"
   },
   {
    "name": "ZD2 Zählerstand ohne Bingo-Hinweis",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "    renderBoard();\n    if (r.justWon) showToast('Bingo!');\n  }\n  return r;",
    "new": "    renderBoard();\n  }\n  return r;"
   },
   {
    "name": "ZD3 Dialog „Datum & Info“ springt beim Zählen nicht auf den neuen Eintrag",
-   "file": "js/07-details.js",
+   "file": "js/08-details.js",
    "old": "changeZahl(detailPos, n, () => syncDetailEntry(pagesBefore));",
    "new": "changeZahl(detailPos, n);"
   },
   {
    "name": "ZD5 Eingabefeld wird beim Tippen neu geschrieben",
-   "file": "js/04-ansicht.js",
+   "file": "js/05-ansicht.js",
    "old": "if (!keepInput) $('Input').value = String(k);",
    "new": "$('Input').value = String(k);"
   },
   {
    "name": "FT1 Zählfeld in den Daten wird als Kombi-Feld erkannt",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": "return isCounterEntry(f) ? FIELD_TYPES.counter : isObj(f) ? FIELD_TYPES.combo : FIELD_TYPES.text;",
    "new": "return isObj(f) ? FIELD_TYPES.combo : FIELD_TYPES.text;"
   },
   {
    "name": "FT2 Kombi-Zelle auf der Karte wird als Textfeld behandelt",
-   "file": "js/03b-feldtypen.js",
+   "file": "js/04-feldtypen.js",
    "old": ": isObj(c) ? FIELD_TYPES.combo : FIELD_TYPES.text;\n}\n// Voller Text",
    "new": ": FIELD_TYPES.text;\n}\n// Voller Text"
   },
   {
    "name": "FT3 Import erkennt geänderte Kombi-/Zählfelder nicht",
-   "file": "js/08-sicherung.js",
+   "file": "js/09-sicherung.js",
    "old": "else if (type.same && !type.same(c, f))",
    "new": "else if (false)"
   },
@@ -1158,7 +1164,7 @@
   },
   {
    "name": "FT5 Zellen mit Fortschrittszeile werden beim Anpassen wie Text behandelt",
-   "file": "js/06-passung.js",
+   "file": "js/07-passung.js",
    "old": "combo = type.hasProgressLine,",
    "new": "combo = false,"
   },
