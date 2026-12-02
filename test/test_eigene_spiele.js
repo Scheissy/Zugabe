@@ -192,6 +192,14 @@ const setPending = (win, backup, analysis) => { win.__b = backup; win.__a = anal
   const odd = w.parseGameFile(pack({ ...rich, titel: 'T'.repeat(200), beschreibung: 'b'.repeat(500), felder: [...rich.felder.slice(0, 7), 'x'.repeat(300)] }));
   t.check('Zu lange Texte werden gekürzt (Titel 60, Beschreibung 100, Feld 80).', !!odd.game && odd.game.titel.length === 60 && odd.game.beschreibung.length === 100 && odd.game.felder[7].length === 80);
 
+  // Feldnamen, die in JavaScript eingebaute Namen sind: kein Absturz, kein Eingriff in Object.prototype, Kurztexte nur für das, was wirklich gesetzt ist
+  const heikel = ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf'];
+  const rand = w.parseGameFile(pack({ ...rich, felder: heikel.concat(['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8']), kurz: JSON.parse('{"constructor":"c","__proto__":"p","x1":"k1"}') }));
+  t.check('Felder wie „constructor“ und „__proto__“: Datei wird gelesen, Kurztext gilt nur für gesetzte Felder, Object.prototype bleibt unberührt.', !!rand.game && rand.game.kurz.constructor === 'c' && rand.game.kurz.x1 === 'k1' && w.kurzOf(rand.game, 'toString') === '' && w.kurzOf(rand.game, 'valueOf') === '' && w.kurzOf(rand.game, '__proto__') === '' && ({}).constructor === Object && !('c' in {}) && !('p' in {}));
+  w.commitCustomGame(rand.game); w.renderSpiele(); H.openGameById(rand.game.id);
+  t.check('Ein solches Spielbrett lässt sich spielen, bearbeiten und erneut exportieren (Felder bleiben vollständig).', H.cells().length === 9 && (w.openEditor(rand.game.id), w.saveEditor()) === true && w.parseGameFile(JSON.stringify(w.buildGameFile(w.eval('customGames[customGames.length - 1]')))).game.felder.join() === rand.game.felder.join());
+  w.deleteCustomGame(rand.game.id);
+
   // über den Dateiwähler der Sicherung
   const inp = d.getElementById('importFile');
   const pick = async (txt, name = 's.json') => { const f = new w.File([txt], name); Object.defineProperty(inp, 'files', { value: [f], configurable: true }); await w.onImportFile(inp); };
